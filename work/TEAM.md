@@ -2,8 +2,13 @@
 
 | | Họ tên | GitHub |
 |---|---|---|
-| Người 1 | | |
-| Người 2 | | |
+| Người 1 | Mai Lâm Tấn Đạt | `tandat411` |
+| Người 2 | Nguyễn Trần Tú Trân | `trannguyentran1997` |
+
+- **Repo nhóm:** [K5-Track1-Day20-TranvaDat](https://github.com/tandat411/K5-Track1-Day20-TranvaDat)
+- **Mã học viên & Email:**
+  - Mai Lâm Tấn Đạt: `2A202603645` · `26ai.datmlt@vinuni.edu.vn`
+  - Nguyễn Trần Tú Trân: `2A202603603` · `26ai.tranntt@vinuni.edu.vn`
 
 ## Ai làm phần nào
 
