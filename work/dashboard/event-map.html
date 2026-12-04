@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preclass Real-UI Event Map · Giao diện thật → Sự kiện → 8 File CSV</title>
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface-muted: #f3f5f8;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --border: #e5e9f0;
+
+      --tracked: #2563eb;
+      --caveat: #d97706;
+      --blind: #e11d48;
+      --emerald: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 24px 28px 34px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page { max-width: 1420px; margin: 0 auto; }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 650;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+    }
+
+    .pdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .sec-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 20px 0 10px;
+    }
+
+    .sec-bar h2 {
+      font-size: 12.5px;
+      font-weight: 750;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .sec-bar span { font-size: 12px; color: var(--muted); }
+
+    /* Real Screenshot Stage */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .screen-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2561 / 1314;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #0f172a;
+    }
+
+    .screen-wrap img.real-shot {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* Translucent focus ring on real UI elements */
+    .zone-ring {
+      position: absolute;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .zone-ring.t { border: 2px solid rgba(37, 99, 235, 0.85); background: rgba(37, 99, 235, 0.08); }
+    .zone-ring.c { border: 2px solid rgba(217, 119, 6, 0.9); background: rgba(217, 119, 6, 0.10); }
+    .zone-ring.b { border: 2px dashed rgba(225, 29, 72, 0.9); background: rgba(225, 29, 72, 0.08); }
+
+    /* Floating annotated callout tag on real screenshot */
+    .tag-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px 3px 3px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 750;
+      color: #ffffff;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35), 0 0 0 2px rgba(255, 255, 255, 0.92);
+      cursor: pointer;
+      transition: transform 140ms ease;
+      z-index: 10;
+    }
+
+    .tag-pin:hover, .tag-pin.active { transform: translate(-50%, -50%) scale(1.07); z-index: 20; }
+    .tag-pin.t { background: #1d4ed8; }
+    .tag-pin.c { background: #b45309; }
+    .tag-pin.b { background: #be123c; }
+
+    .tag-pin .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3 Zoomed Real Panel Cards (Slide autofill, AI Classmates, Sổ hiểu bài) */
+    .zoom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .zoom-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .zoom-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .zoom-head h3 { font-size: 13px; font-weight: 750; color: var(--ink); }
+    .zoom-head span { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+
+    /* Cropped viewport showing ONLY the real right-side panel (x=74.5%..99.2%) */
+    .crop-box {
+      position: relative;
+      width: 100%;
+      height: 465px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+
+    .crop-box img {
+      position: absolute;
+      width: 405%;
+      height: auto;
+      left: -301%;
+      top: -145px;
+      display: block;
+    }
+
+    .zoom-caption {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      background: var(--surface-muted);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+
+    /* Band 2: 14-Item Mapping Grid */
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .pin.t { background: var(--tracked); }
+    .pin.c { background: var(--caveat); }
+    .pin.b { background: var(--blind); }
+
+    .map-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: grid;
+      grid-template-columns: 26px 1.05fr 1.25fr 1.3fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 11.5px;
+      transition: border-color 150ms ease, background 150ms ease;
+      cursor: pointer;
+    }
+
+    .map-row:hover, .map-row.highlight { border-color: var(--ink); background: #fcfdff; }
+    .map-row.tracked-row { border-left: 3px solid var(--tracked); }
+    .map-row.caveat-row { border-left: 3px solid var(--caveat); }
+    .map-row.blind-row { border-left: 3px solid var(--blind); }
+
+    .m-ui strong { display: block; font-size: 12px; color: var(--ink); line-height: 1.3; }
+    .m-ui span { font-size: 10.5px; color: var(--muted); }
+
+    .m-ev code {
+      display: inline-block;
+      font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #f1f5f9;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .m-ev .file-tag { display: block; font-size: 10.5px; font-weight: 700; color: var(--tracked); margin-bottom: 2px; }
+    .m-ev .file-tag.none { color: var(--blind); }
+    .m-ev .cols { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+
+    .m-note { font-size: 11px; color: var(--ink-2); line-height: 1.38; }
+    .m-note .vol {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      margin-bottom: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .m-note .warn { color: #b45309; font-weight: 650; }
+    .m-note .miss { color: #be123c; font-weight: 650; }
+
+    /* Band 3: Architecture */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 17px;
+    }
+
+    .panel-title { font-size: 14px; font-weight: 750; color: var(--ink); margin-bottom: 2px; }
+    .panel-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+
+    .footer {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Interactive Inspector Toast */
+    .inspector {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      max-width: 380px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3);
+      display: none;
+      z-index: 100;
+    }
+    .inspector.show { display: block; }
+    .inspector strong { display: block; font-size: 13px; margin-bottom: 4px; }
+    .inspector code { background: rgba(255,255,255,0.14); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+
+    @media (max-width: 1100px) {
+      .zoom-grid, .map-grid, .arch-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Preclass Online · Real-Screen Event Map & Data Architecture</div>
+        <h1>Bản đồ Dấu vết trên Màn hình App Thật: UI → Event → 8 File CSV</h1>
+        <p class="subtitle">Gắn trực tiếp 14 điểm sự kiện lên ảnh chụp thật của Preclass Online để thấy rõ mỗi nút bấm bắn dữ liệu vào bảng nào và đâu là điểm mù tracking.</p>
+      </div>
+      <div class="legend-bar">
+        <span class="pill"><span class="pdot" style="background:var(--tracked)"></span>Ghi log rõ (01, 04, 05, 07, 09, 11)</span>
+        <span class="pill"><span class="pdot" style="background:var(--caveat)"></span>Có log nhưng dễ nói sai (02, 03, 06, 12)</span>
+        <span class="pill"><span class="pdot" style="background:var(--blind)"></span>Điểm mù / Chưa có ở data 30/11 (08, 10, 13, 14)</span>
+      </div>
+    </header>
+
+    <!-- BAND 1A: FULL REAL APP SCREENSHOT WITH EXACT OVERLAID PINS -->
+    <div class="sec-bar">
+      <h2>1A. Toàn cảnh Màn hình Lớp học AI thật (chụp trực tiếp từ preclass-online.com)</h2>
+      <span>Vị trí từng sự kiện gắn đúng lên nút thật · Bấm vào nhãn để xem chi tiết dòng CSV tương ứng</span>
+    </div>
+
+    <section class="stage-card">
+      <div class="screen-wrap">
+        <img class="real-shot" src="../img/snoop-1.png" alt="Màn hình thật Lớp học AI Preclass Online có gắn mã sự kiện" />
+
+        <!-- Subtle highlight boxes on real UI zones -->
+        <div class="zone-ring t" style="left:1.5%;top:1.5%;width:13%;height:6%"></div>
+        <div class="zone-ring b" style="left:82.2%;top:1.5%;width:6.2%;height:6%"></div>
+        <div class="zone-ring t" style="left:88.7%;top:1.5%;width:9.5%;height:6%"></div>
+        <div class="zone-ring b" style="left:62%;top:20%;width:9%;height:4.5%"></div>
+        <div class="zone-ring t" style="left:16.2%;top:89.5%;width:42.5%;height:5.8%"></div>
+        <div class="zone-ring t" style="left:78.5%;top:23.5%;width:18.5%;height:37%"></div>
+        <div class="zone-ring b" style="left:84.2%;top:60.6%;width:7.2%;height:3.6%"></div>
+        <div class="zone-ring b" style="left:75.5%;top:84.5%;width:3.2%;height:5%"></div>
+
+        <!-- Exact coordinate pins on the real Preclass UI -->
+        <button class="tag-pin t" data-id="1" style="left:14%;top:8.2%"><span class="num">01</span>02: session / view_opened</button>
+        <button class="tag-pin b" data-id="13" style="left:80.5%;top:8.2%"><span class="num">13</span>Streak · Dino (mới)</button>
+        <button class="tag-pin b" data-id="14" style="left:70.2%;top:16.2%"><span class="num">14</span>Loa / CC / Dark (no log)</button>
+
+        <button class="tag-pin b" data-id="10" style="left:65.5%;top:26.5%"><span class="num">10</span>Quiz / Mini lab (no score log)</button>
+        <button class="tag-pin c" data-id="2" style="left:37.2%;top:43.2%"><span class="num">02</span>04: video_opened (46,8% &lt;10%)</button>
+
+        <button class="tag-pin t" data-id="4" style="left:18%;top:85.5%"><span class="num">04</span>04: segments_flushed</button>
+        <button class="tag-pin t" data-id="5" style="left:34%;top:85.5%"><span class="num">05</span>04: video_seeked</button>
+        <button class="tag-pin c" data-id="6" style="left:49.5%;top:85.5%"><span class="num">06</span>04: video_ended (87 tua cuối)</button>
+        <button class="tag-pin b" data-id="14" style="left:61.5%;top:92.2%"><span class="num">14</span>CC / Fullscreen</button>
+
+        <button class="tag-pin t" data-id="7" style="left:86.5%;top:21.5%"><span class="num">07</span>05: tutor_chat (question)</button>
+        <button class="tag-pin b" data-id="8" style="left:87.8%;top:66.6%"><span class="num">08</span>Click mốc / Voice (no log)</button>
+      </div>
+
+      <!-- BAND 1B: 3 REAL CROPPED PANELS FOR SLIDE AUTOFILL, AI CLASSMATES & NOTEBOOK -->
+      <div class="zoom-grid">
+        <!-- Real Zoom 1: Slide Autofill -->
+        <div class="zoom-card">
+          <div class="zoom-head">
+            <h3>Cận cảnh 1 · Bôi đen slide bấm hỏi</h3>
+            <span>Ảnh thật: slide-autofill.png</span>
+          </div>
+          <div class="crop-box">
+            <img src="../img/slide-autofill.png" style="top:-180px" alt="Ảnh thật câu hỏi tự điền khi bôi đen slide" />
+            <div class="zone-ring c" style="left:16%;top:3%;width:72%;height:18%"></div>
+            <button class="tag-pin c" data-id="3" style="left:50%;top:23%"><span class="num">03</span>05: trộn chung (32,5% bấm nút)</button>
+          </div>
+          <div class="zoom-caption">
+            <strong>Cơ chế thật trên app:</strong> Bôi đen câu trên slide tự điền <code>@Snoop giải thích giúp mình...</code> vào chung bảng <code>05_tutor_chat.csv</code> mà <strong>không có cột cờ phân biệt</strong>.
+          </div>
+        </div>
+
+        <!-- Real Zoom 2: AI Classmates -->
+        <div class="zoom-card">
+          <div class="zoom-head">
+            <h3>Cận cảnh 2 · Bạn học AI & Trả lời</h3>
+            <span>Ảnh thật: classmates-chat.png</span>
+          </div>
+          <div class="crop-box">
+            <img src="../img/classmates-chat.png" style="top:-175px" alt="Ảnh thật tương tác với Ducky Hay Hỏi và Naveen Thinking" />
+            <div class="zone-ring t" style="left:16%;top:2%;width:72%;height:14%"></div>
+            <div class="zone-ring t" style="left:48%;top:20%;width:40%;height:17%"></div>
+            <button class="tag-pin t" data-id="9" style="left:52%;top:18%"><span class="num">09</span>06: lời AI hiện (16.577 lượt)</button>
+            <button class="tag-pin t" data-id="9" style="left:48%;top:39%"><span class="num">09</span>05: reply (chỉ 1,02% đáp lời)</button>
+          </div>
+          <div class="zoom-caption">
+            <strong>Cơ chế thật trên app:</strong> Ducky/Naveen tự bật câu hỏi (ghi file <code>06</code>). Khi học viên bấm Trả lời, ghi vào file <code>05</code> nối qua <code>loi_ai_ma</code> và Snoop vào chấm đúng/sai.
+          </div>
+        </div>
+
+        <!-- Real Zoom 3: Sổ hiểu bài -->
+        <div class="zoom-card">
+          <div class="zoom-head">
+            <h3>Cận cảnh 3 · Tab Sổ hiểu bài (từ 17/11)</h3>
+            <span>Ảnh thật: so-hieu-bai.png</span>
+          </div>
+          <div class="crop-box">
+            <img src="../img/so-hieu-bai.png" style="top:-268px" alt="Ảnh thật tab Sổ hiểu bài và nhận xét của Snoop" />
+            <div class="zone-ring t" style="left:4%;top:18%;width:85%;height:10%"></div>
+            <div class="zone-ring c" style="left:4%;top:31%;width:85%;height:50%"></div>
+            <div class="zone-ring c" style="left:7%;top:83%;width:79%;height:10%"></div>
+            <button class="tag-pin t" data-id="11" style="left:48%;top:15%"><span class="num">11</span>08: opened (499) · bảng thẻ · nghe lại</button>
+            <button class="tag-pin c" data-id="12" style="left:48%;top:32%"><span class="num">12</span>07: bản cuối · thiếu cột "Hiểu tốt"</button>
+            <button class="tag-pin c" data-id="3" style="left:48%;top:94%"><span class="num">03</span>Nút "Hỏi thêm" → tự điền file 05</button>
+          </div>
+          <div class="zoom-caption">
+            <strong>Cơ chế thật trên app:</strong> Mở tab ghi file <code>08</code> (nhưng 96% không có <code>closed</code>). Nộp bài ghi <strong>bản cuối</strong> vào file <code>07</code>; nút <em>Hỏi Snoop thêm</em> đẩy câu tự điền sang file <code>05</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 2: COMPLETE 14-POINT UI -> EVENT -> CSV MAPPING -->
+    <div class="sec-bar">
+      <h2>2. Bảng giải mã 14 điểm chạm trên App thật (UI → Event → File CSV & Khối lượng thực tế)</h2>
+      <span>Đối chiếu 1–1 từng chấm số trên ảnh chụp thật với bảng dữ liệu 8 file CSV</span>
+    </div>
+
+    <section class="map-grid" id="map-grid">
+      <div class="map-row tracked-row" data-id="1">
+        <span class="pin t">01</span>
+        <div class="m-ui"><strong>Đăng nhập, mở phiên & chuyển màn</strong><span>Menu trái · Tài khoản góc phải</span></div>
+        <div class="m-ev"><span class="file-tag">02_app_sessions.csv</span><code>logged_in</code> <code>session_started</code> <code>view_opened</code> <code>logged_out</code><div class="cols">Cột: <code>thiet_bi</code>, <code>man_hinh</code> (classroom 484, courses 430…)</div></div>
+        <div class="m-note"><span class="vol">5.560 dòng (từ 25/09)</span><br/>Chỉ <strong>75</strong> <code>logged_out</code> (4%) → không có <code>session_ended</code>, giữ nguyên tab nhiều ngày vẫn chỉ 1 phiên.</div>
+      </div>
+
+      <div class="map-row caveat-row" data-id="2">
+        <span class="pin c">02</span>
+        <div class="m-ui"><strong>Mở bài giảng / bấm Play video</strong><span>Giữa khung bài giảng</span></div>
+        <div class="m-ev"><span class="file-tag">04_video_events.csv</span><code>video_opened</code><div class="cols">Cột: <code>video</code>, <code>ngay_hoc</code>, <code>mo_tu_giay</code> (nối <code>03_videos.csv</code> lấy <code>do_dai_giay</code>)</div></div>
+        <div class="m-note"><span class="vol">10.082 lượt (từ 06/10)</span><br/><span class="warn">Bẫy đo:</span> 46,8% cặp người×video mở nhưng xem &lt;10% (phần lớn 0s); 6 video thiếu <code>do_dai_giay</code>.</div>
+      </div>
+
+      <div class="map-row caveat-row" data-id="3">
+        <span class="pin c">03</span>
+        <div class="m-ui"><strong>Bôi đen slide / Nút câu sai / Hỏi thêm ở Sổ</strong><span>Cận cảnh 1 & 3</span></div>
+        <div class="m-ev"><span class="file-tag">05_tutor_chat.csv</span><code>kenh=video_question</code><div class="cols">Cột: <code>cau_hoc_vien_viet</code> (không có cờ tách tin tự điền!)</div></div>
+        <div class="m-note"><span class="vol">545 / 2.213 tin (24,6%)</span><br/><span class="warn">Bẫy đo:</span> Chiếm 32,5% chat khung ≥06/10 (434 slide, 105 câu sai, 6 nút Sổ) — phải tách riêng.</div>
+      </div>
+
+      <div class="map-row tracked-row" data-id="4">
+        <span class="pin t">04</span>
+        <div class="m-ui"><strong>Phát, dừng, chuyển tab, rời trang</strong><span>Nút Play/Pause dưới video</span></div>
+        <div class="m-ev"><span class="file-tag">04_video_events.csv</span><code>video_segments_flushed</code><div class="cols">Cột: <code>cac_doan_da_xem</code>, <code>ly_do_ghi</code> (hidden 62%, pause 28%), <code>toc_do_phat</code></div></div>
+        <div class="m-note"><span class="vol">29.373 dòng</span><br/>Xem lặp bị ghi trùng → <strong>bắt buộc gộp khoảng</strong> (nếu cộng thô 19,2% cặp vượt 100%).</div>
+      </div>
+
+      <div class="map-row tracked-row" data-id="5">
+        <span class="pin t">05</span>
+        <div class="m-ui"><strong>Tua tiến / tua lùi thanh thời gian</strong><span>Thanh seek dưới video</span></div>
+        <div class="m-ev"><span class="file-tag">04_video_events.csv</span><code>video_seeked</code><div class="cols">Cột: <code>tua_tu_giay</code>, <code>tua_den_giay</code>, <code>tua_qua_cau_hoi</code> (0/1)</div></div>
+        <div class="m-note"><span class="vol">5.954 lượt (27 lần bỏ câu hỏi)</span><br/>Không phân biệt được tua bằng tay hay bấm nút nhảy mốc từ câu trả lời của Snoop.</div>
+      </div>
+
+      <div class="map-row caveat-row" data-id="6">
+        <span class="pin c">06</span>
+        <div class="m-ui"><strong>Video chạy tới giây cuối (6:10)</strong><span>Đuôi thanh tiến độ</span></div>
+        <div class="m-ev"><span class="file-tag">04_video_events.csv</span><code>video_ended</code><div class="cols">Cột: <code>ma_hv</code>, <code>video</code>, <code>thoi_diem_vn</code></div></div>
+        <div class="m-note"><span class="vol">2.264 lượt</span><br/><span class="warn">Bẫy đo:</span> <strong>87 cặp</strong> tua thẳng cuối (&lt;80% duy nhất) vẫn bắn <code>ended</code>; 205 cặp xem ≥80% không có <code>ended</code>.</div>
+      </div>
+
+      <div class="map-row tracked-row" data-id="7">
+        <span class="pin t">07</span>
+        <div class="m-ui"><strong>Tự gõ hỏi Snoop / gọi @tên</strong><span>Khung chat "Trao đổi"</span></div>
+        <div class="m-ev"><span class="file-tag">05_tutor_chat.csv</span><code>kieu=question | mention</code><div class="cols">Cột: <code>ma_tin</code>, <code>agent_duoc_goi</code>, <code>agent_tra_loi</code>, <code>vi_tri_trong_video_giay</code>, <code>do_tre_ms</code></div></div>
+        <div class="m-note"><span class="vol">2.213 tin (từ 16/09 · TV trễ 2,44s)</span><br/>Gọi <code>@Naveen</code> có khi Snoop trả lời hộ. Cột <code>video</code> là file <code>.txt</code>, <strong>không khớp mã file 03–04</strong>.</div>
+      </div>
+
+      <div class="map-row blind-row" data-id="8">
+        <span class="pin b">08</span>
+        <div class="m-ui"><strong>Nút nhảy mốc, Thả icon, Mic giọng nói</strong><span>Dưới câu Snoop & ô nhập</span></div>
+        <div class="m-ev"><span class="file-tag none">Không có trong data 30/11</span><div class="cols">Không log click mốc trích dẫn, không log reaction, không tách voice vs text</div></div>
+        <div class="m-note"><span class="miss">Điểm mù đánh giá AI:</span> Chưa đo trực tiếp được sự hài lòng hay việc học viên quay lại nghe đoạn Snoop dẫn.</div>
+      </div>
+
+      <div class="map-row tracked-row" data-id="9">
+        <span class="pin t">09</span>
+        <div class="m-ui"><strong>Bạn học AI lên tiếng & Trả lời</strong><span>Cận cảnh 2 (Ducky / Naveen)</span></div>
+        <div class="m-ev"><span class="file-tag">06_ai_classmate_messages.csv + 05</span><code>loi_ai_ma</code> ↔ <code>dang_tra_loi_loi_ai_ma</code><div class="cols">File 06: <code>agent</code>, <code>vi_tri_trong_video_giay</code> · File 05: <code>kenh=video_discussion_reply</code></div></div>
+        <div class="m-note"><span class="vol">16.577 lời hiện → 223 lượt đáp</span><br/>Tỷ lệ trả lời sạch chỉ <strong>1,02%</strong> (chủ yếu Ducky 90 & Naveen 67). File 06 ghi lặp khi xem lại.</div>
+      </div>
+
+      <div class="map-row blind-row" data-id="10">
+        <span class="pin b">10</span>
+        <div class="m-ui"><strong>Quiz / Mini lab / Câu hỏi giữa video</strong><span>Mốc ◆ Quiz □ Mini lab trên slide</span></div>
+        <div class="m-ev"><span class="file-tag none">Không có bảng điểm / đáp án</span><div class="cols">Chỉ thấy gián tiếp qua <code>dang_lam_bai</code> (file 05) và <code>tua_qua_cau_hoi</code> (file 04)</div></div>
+        <div class="m-note"><span class="miss">Điểm mù outcome lớn nhất:</span> Không có dữ liệu đúng/sai bài kiểm tra để xác nhận người học đã hiểu thật.</div>
+      </div>
+
+      <div class="map-row tracked-row" data-id="11">
+        <span class="pin t">11</span>
+        <div class="m-ui"><strong>Mở Sổ, Bảng thẻ, Nghe lại, Ôn tập</strong><span>Cận cảnh 3 (Tab Sổ hiểu bài)</span></div>
+        <div class="m-ev"><span class="file-tag">08_notebook_events.csv</span><code>so_hieu_bai_opened</code> <code>_nghe_lai</code> <code>_bang_the_*</code> <code>_on_tap_*</code><div class="cols">Cột: <code>module</code>, <code>y_chinh</code>, <code>so_y_da_viet</code>, <code>so_giay</code>, <code>so_the</code></div></div>
+        <div class="m-note"><span class="vol">764 sự kiện (từ 17/11 · 499 mở)</span><br/><code>closed</code> chỉ có <strong>19 dòng</strong> (96% tắt trang không đóng tab) → cột <code>so_giay</code> mở sổ bị thiếu nặng.</div>
+      </div>
+
+      <div class="map-row caveat-row" data-id="12">
+        <span class="pin c">12</span>
+        <div class="m-ui"><strong>Viết ý chính & Nhờ Snoop nhận xét</strong><span>Cận cảnh 3 (Hộp nhận xét Snoop)</span></div>
+        <div class="m-ev"><span class="file-tag">07_notebook_entries.csv + 08</span><code>so_hieu_bai_reviewed</code> (168 lượt)<div class="cols">File 07: <code>hoc_vien_viet</code>, <code>snoop_nhan_xet</code> (đúng | sửa), <code>so_lan_nho_nhan_xet</code></div></div>
+        <div class="m-note"><span class="vol">104 bản viết (93 viết, 7 ôn tập)</span><br/><span class="warn">Bẫy đo:</span> Chỉ lưu <strong>bản cuối cùng</strong> (mất nháp); nhãn <em>"Hiểu tốt"</em> trên UI không có cột riêng.</div>
+      </div>
+
+      <div class="map-row blind-row" data-id="13">
+        <span class="pin b">13</span>
+        <div class="m-ui"><strong>Chuỗi ngày học, Ghi chú tự do, Ghi chú Dino</strong><span>Thanh trên cùng & góc phải</span></div>
+        <div class="m-ev"><span class="file-tag none">Tính năng mới sau 30/11</span><div class="cols">Có trên app live nhưng hoàn toàn chưa tồn tại trong 8 file CSV xuất ngày 30/11</div></div>
+        <div class="m-note"><span class="miss">Lệch phiên bản app vs data:</span> Ghi nhận để không tìm kiếm nhầm trong bộ data hiện tại.</div>
+      </div>
+
+      <div class="map-row blind-row" data-id="14">
+        <span class="pin b">14</span>
+        <div class="m-ui"><strong>Tắt tiếng (Loa), Phụ đề CC, Dark mode</strong><span>Góc phải video & thanh trên</span></div>
+        <div class="m-ev"><span class="file-tag none">Không ghi log</span><div class="cols">File 04 chỉ ghi <code>toc_do_phat</code> & <code>so_lan_chuyen_tab</code>, không ghi âm lượng/CC</div></div>
+        <div class="m-note"><span class="miss">Điểm mù chất lượng xem:</span> Không phát hiện được trường hợp tắt tiếng video cho chạy nền.</div>
+      </div>
+    </section>
+
+    <!-- BAND 3: 8-FILE TIMELINE & JOIN ARCHITECTURE -->
+    <div class="sec-bar">
+      <h2>3. Dữ liệu trình diễn như thế nào sau hậu trường: Mốc bắt đầu & Khóa nối 8 file CSV</h2>
+      <span>Giải thích trực quan vì sao phải chốt khung chung 06/10–30/11 (N=589) và tránh lỗi nối sai cột</span>
+    </div>
+
+    <section class="arch-grid">
+      <div class="panel">
+        <div class="panel-title">Độ lệch ngày bắt đầu ghi log của 6 file hành vi (16/09 → 30/11/2026)</div>
+        <div class="panel-sub">Không chia tử số & mẫu số lệch ngày bắt đầu (73 người đợt tháng 9 chỉ có ở file 05)</div>
+        <div id="chart-timeline"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Sơ đồ nối 8 file CSV (cảnh báo bẫy cột <code>video</code> ở file 05)</div>
+        <div class="panel-sub">Nối chính bằng <code>ma_hv</code>; riêng <code>05_tutor_chat.video</code> là tên <code>.txt</code> → phải nối bằng <code>ngay_hoc</code></div>
+        <div id="chart-schema"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Real-Screen Event Map · Ảnh app thật preclass-online.com + thống kê tổng hợp 8 CSV · Lab Ngày 20</span>
+      <span>work/dashboard/event-map.html · Ảnh xuất: work/img/event-map.png</span>
+    </footer>
+  </div>
+
+  <div class="inspector" id="inspector"></div>
+
+  <script>
+    const tagPins = document.querySelectorAll('.tag-pin[data-id]');
+    const mapRows = document.querySelectorAll('.map-row[data-id]');
+    const inspector = document.getElementById('inspector');
+
+    function highlight(id, scrollToRow) {
+      tagPins.forEach(p => p.classList.toggle('active', p.dataset.id === id));
+      mapRows.forEach(r => r.classList.toggle('highlight', r.dataset.id === id));
+      const row = document.querySelector(`.map-row[data-id="${id}"]`);
+      if (row) {
+        const title = row.querySelector('.m-ui strong').textContent;
+        const ev = row.querySelector('.m-ev').innerHTML;
+        const note = row.querySelector('.m-note').innerText;
+        inspector.innerHTML = `<strong>#${id.padStart(2,'0')} · ${title}</strong><div style="margin-bottom:4px;opacity:.92">${ev}</div><div style="font-size:11px;color:#cbd5e1">${note}</div>`;
+        inspector.classList.add('show');
+        if (scrollToRow) row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    tagPins.forEach(p => p.addEventListener('click', () => highlight(p.dataset.id, true)));
+    mapRows.forEach(r => r.addEventListener('click', () => highlight(r.dataset.id, false)));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') inspector.classList.remove('show'); });
+
+    // TIMELINE SVG
+    (function renderTimeline() {
+      const W = 620, H = 216, pad = { t: 28, r: 16, b: 28, l: 158 };
+      const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+      const startDay = new Date('2026-09-16').getTime();
+      const endDay = new Date('2026-11-30').getTime();
+      const x = dStr => pad.l + ((new Date(dStr).getTime() - startDay) / (endDay - startDay)) * cw;
+
+      const tracks = [
+        { name: '05_tutor_chat', start: '2026-09-16', lbl: '16/09 (2.213)', col: '#059669' },
+        { name: '02_app_sessions', start: '2026-09-25', lbl: '25/09 (5.560)', col: '#2563eb' },
+        { name: '04_video_events', start: '2026-10-06', lbl: '06/10 (47.673)', col: '#2563eb' },
+        { name: '06_ai_classmate', start: '2026-10-07', lbl: '07/10 (16.577)', col: '#7c3aed' },
+        { name: '07_notebook_entries', start: '2026-11-17', lbl: '17/11 (104)', col: '#d97706' },
+        { name: '08_notebook_events', start: '2026-11-17', lbl: '17/11 (764)', col: '#d97706' }
+      ];
+
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;height:auto">`;
+      s += `<rect x="${x('2026-10-06')}" y="${pad.t-6}" width="${x('2026-11-30')-x('2026-10-06')}" height="${ch+10}" fill="#eff6ff" rx="4"/>`;
+      s += `<rect x="${x('2026-11-17')}" y="${pad.t-6}" width="${x('2026-11-30')-x('2026-11-17')}" height="${ch+10}" fill="#fef3c7" opacity="0.7" rx="4"/>`;
+      s += `<text x="${(x('2026-10-06')+x('2026-11-17'))/2}" y="14" text-anchor="middle" font-size="10" font-weight="750" fill="#1d4ed8">Khung chung (N=589)</text>`;
+      s += `<text x="${(x('2026-11-17')+x('2026-11-30'))/2}" y="14" text-anchor="middle" font-size="9.5" font-weight="750" fill="#b45309">Sổ (314)</text>`;
+
+      [['2026-09-16','16/09'],['2026-10-06','06/10'],['2026-11-05','05/11'],['2026-11-17','17/11'],['2026-11-30','30/11']].forEach(([d, t]) => {
+        const xx = x(d);
+        s += `<line x1="${xx}" y1="${pad.t-4}" x2="${xx}" y2="${H-pad.b}" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1"/>`;
+        s += `<text x="${xx}" y="${H-pad.b+15}" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">${t}</text>`;
+      });
+
+      const step = ch / tracks.length;
+      tracks.forEach((tr, i) => {
+        const y = pad.t + i * step + 4;
+        const x1 = x(tr.start), x2 = x('2026-11-30');
+        s += `<text x="${pad.l-10}" y="${y+11.5}" text-anchor="end" font-size="11" font-weight="650" fill="#334155">${tr.name}</text>`;
+        s += `<rect x="${x1}" y="${y}" width="${Math.max(8, x2-x1)}" height="16" rx="4" fill="${tr.col}" opacity="0.88"/>`;
+        const inside = (x2 - x1) > 105;
+        s += `<text x="${inside ? x1 + 7 : x1 - 6}" y="${y+11.5}" text-anchor="${inside ? 'start' : 'end'}" font-size="9.5" font-weight="700" fill="${inside ? '#ffffff' : '#92400e'}">${tr.lbl}</text>`;
+      });
+      s += `</svg>`;
+      document.getElementById('chart-timeline').innerHTML = s;
+    })();
+
+    // JOIN SCHEMA SVG
+    (function renderSchema() {
+      const W = 680, H = 216;
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;height:auto">`;
+      function box(x, y, w, h, title, sub, bg, bd, tc) {
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${bg}" stroke="${bd}" stroke-width="1.3"/>
+                <text x="${x+10}" y="${y+18}" font-size="11" font-weight="750" fill="${tc}">${title}</text>
+                <text x="${x+10}" y="${y+32}" font-size="9.5" fill="#475569">${sub}</text>`;
+      }
+      s += `<path d="M 155 108 L 210 108 M 210 34 L 210 184 M 210 34 L 245 34 M 210 84 L 245 84 M 210 134 L 245 134 M 210 184 L 245 184" fill="none" stroke="#94a3b8" stroke-width="1.5"/>`;
+      s += `<rect x="165" y="99" width="42" height="16" rx="4" fill="#f1f5f9"/><text x="186" y="110.5" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">ma_hv</text>`;
+      s += `<line x1="425" y1="84" x2="490" y2="84" stroke="#2563eb" stroke-width="1.6"/><text x="457" y="78" text-anchor="middle" font-size="9" font-weight="700" fill="#2563eb">video</text>`;
+      s += `<line x1="425" y1="134" x2="490" y2="134" stroke="#7c3aed" stroke-width="1.6"/><text x="457" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#7c3aed">loi_ai_ma</text>`;
+      s += `<line x1="425" y1="184" x2="490" y2="184" stroke="#d97706" stroke-width="1.6"/><text x="457" y="178" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">y_chinh</text>`;
+      s += `<line x1="335" y1="105" x2="335" y2="114" stroke="#e11d48" stroke-dasharray="2,2" stroke-width="1.6"/>`;
+      s += `<rect x="490" y="13" width="180" height="42" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.2"/>`;
+      s += `<text x="500" y="30" font-size="10" font-weight="750" fill="#be123c">Bẫy nối: 05.video ≠ 03/04.video</text>`;
+      s += `<text x="500" y="44" font-size="9.5" fill="#9f1239">File 05 lưu tên .txt → nối bằng ngay_hoc</text>`;
+
+      s += box(8, 70, 147, 76, '01_learners.csv', '2.115 TK · lọc 79 test', '#0f172a', '#0f172a', '#ffffff');
+      s += `<text x="18" y="119" font-size="9.5" fill="#cbd5e1">PK: ma_hv (HVxxxxxx)</text>`;
+      s += `<text x="18" y="133" font-size="9.5" fill="#94a3b8">nhom_lop · khoa</text>`;
+
+      s += box(245, 13, 180, 42, '02_app_sessions.csv', '5.560 · phiên & màn hình', '#eff6ff', '#bfdbfe', '#1d4ed8');
+      s += box(245, 63, 180, 42, '04_video_events.csv', '47.673 · đoạn xem, tua, end', '#eff6ff', '#bfdbfe', '#1d4ed8');
+      s += box(245, 113, 180, 42, '05_tutor_chat.csv', '2.213 · hỏi Snoop & reply', '#ecfdf5', '#a7f3d0', '#047857');
+      s += box(245, 163, 180, 42, '07_notebook_entries', '104 · bản viết cuối & Snoop', '#fffbeb', '#fde68a', '#b45309');
+
+      s += box(490, 63, 180, 42, '03_videos.csv', '130 video · do_dai_giay (6 NA)', '#f8fafc', '#cbd5e1', '#334155');
+      s += box(490, 113, 180, 42, '06_ai_classmate_msgs', '16.577 · lời AI tự hiện', '#f5f3ff', '#ddd6fe', '#6d28d9');
+      s += box(490, 163, 180, 42, '08_notebook_events', '764 · mở/nhận xét/nghe lại', '#fffbeb', '#fde68a', '#b45309');
+      s += `</svg>`;
+      document.getElementById('chart-schema').innerHTML = s;
+    })();
+  </script>
+</body>
+</html>
