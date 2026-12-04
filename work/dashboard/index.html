@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preclass Online — Executive Product Metrics Dashboard</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display), Inter (Body/Tables), IBM Plex Mono (KPI/Numbers) — 100% Native Vietnamese Support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            pureWhite: '#FFFFFF',
+            slateSurface: '#F8FAFC',
+            slateBorder: '#E2E8F0',
+            ink: '#0F172A',
+            subInk: '#475569',
+            mutedInk: '#64748B',
+            teal: {
+              DEFAULT: '#0D7A6E',
+              light: '#F0FDFA',
+              border: '#99F6E4',
+            },
+            indigo: {
+              DEFAULT: '#4338CA',
+              light: '#EEF2FF',
+              border: '#C7D2FE',
+            },
+            terracotta: {
+              DEFAULT: '#C2410C',
+              light: '#FFF7ED',
+              border: '#FED7AA',
+            },
+            cerulean: {
+              DEFAULT: '#0284C7',
+              light: '#F0F9FF',
+              border: '#BAE6FD',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "zero" 1;
+    }
+
+    /* Pure White Surface Cards with Crisp Slate Borders */
+    .ed-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 16px -8px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ed-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), 0 10px 24px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    .ed-subcard {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+    }
+
+    /* Sticky Top Bar on Pure White */
+    .sticky-header {
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    /* Analytics Table Styling */
+    .analytics-table-wrap {
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      overflow-x: auto;
+      background-color: #FFFFFF;
+    }
+
+    .analytics-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .analytics-table thead th {
+      background-color: #F8FAFC;
+      color: #475569;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      padding: 11px 14px;
+      border-bottom: 1px solid #E2E8F0;
+      white-space: nowrap;
+    }
+
+    .analytics-table tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #F1F5F9;
+      color: #0F172A;
+      vertical-align: middle;
+    }
+
+    .analytics-table tbody tr:last-child td { border-bottom: none; }
+    .analytics-table tbody tr:hover { background-color: #F8FAFC; }
+
+    /* Interactive Floating Tooltip */
+    #ed-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      max-width: 295px;
+    }
+
+    #ed-tooltip.visible { opacity: 1; transform: translateY(0); }
+
+    .svg-hover-zone { cursor: pointer; }
+    .bubble-node {
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .bubble-node:hover { transform: scale(1.15); }
+    .bubble-dimmed { opacity: 0.16 !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FFFFFF; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-white text-[#0F172A] min-h-screen pb-14 selection:bg-[#0D7A6E]/15 selection:text-[#0F172A]">
+
+  <!-- Floating Tooltip -->
+  <div id="ed-tooltip" class="font-mono tabular-nums"></div>
+
+  <!-- STICKY TOP NAVIGATION BAR -->
+  <nav class="sticky top-0 z-40 sticky-header">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#0D7A6E]"></span>
+        <span class="font-display font-extrabold text-sm tracking-tight text-[#0F172A]">PRECLASS ONLINE</span>
+        <span class="hidden sm:inline-block text-[11px] font-mono text-[#64748B] border-l border-[#E2E8F0] pl-2.5">
+          EXECUTIVE METRICS &amp; LOG ANALYTICS · LAB NGÀY 20
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs font-medium">
+        <a href="#exec-brief" class="px-3 py-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap">Tóm tắt 30s</a>
+        <a href="#section-a" class="px-3 py-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap">Phần A · 6 KPI</a>
+        <a href="#section-b" class="px-3 py-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap">Phần B · 3 Tính năng</a>
+        <a href="#section-c" class="px-3 py-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap">Phần C · Cohort &amp; Phân nhóm</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-7 space-y-10">
+
+    <!-- =================================================================== -->
+    <!-- TẦNG 1: HEADER & TÓM TẮT 30 GIÂY (EXECUTIVE BRIEF)                  -->
+    <!-- =================================================================== -->
+    <header id="exec-brief" class="space-y-5 scroll-mt-16">
+      <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] font-mono text-[#0D7A6E] uppercase tracking-wider font-semibold">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>Behavioral Telemetry · 8 Log Files (01_learners → 08_notebook_events)</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-[30px] font-extrabold tracking-tight text-[#0F172A] leading-tight">
+            Preclass Online — Executive Product Metrics Dashboard
+          </h1>
+          <p class="text-xs sm:text-sm text-[#475569]">
+            Đánh giá hiệu quả tự học trước buổi lớp với Trợ giảng AI <strong class="font-semibold text-[#0F172A]">Snoop</strong>, <strong class="font-semibold text-[#0F172A]">4 Bạn học AI</strong> và <strong class="font-semibold text-[#0F172A]">Sổ hiểu bài</strong>.
+          </p>
+        </div>
+
+        <!-- Cohort Scope Strip -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] flex items-center justify-center text-[#0D7A6E] shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <polyline points="16 11 18 13 22 9"></polyline>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[11px] text-[#64748B]">Phạm vi tài khoản sạch</div>
+              <div class="font-mono text-xs text-[#0F172A] tabular-nums">
+                <strong class="text-[#0D7A6E]">2.036</strong> học viên thật <span class="text-[#64748B] text-[11px]">(loại 79 dev/k3/khác)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#4338CA] shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[11px] text-[#64748B]">Khung chuẩn (06/10–30/11/2026)</div>
+              <div class="font-mono text-xs text-[#0F172A] tabular-nums">
+                <strong class="text-[#4338CA]">N = 589</strong> hoạt động <span class="text-[#64748B] text-[11px]">(584 xem video)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] flex items-center justify-center text-[#0284C7] shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[11px] text-[#64748B]">Khung Sổ hiểu bài (17/11–30/11)</div>
+              <div class="font-mono text-xs text-[#0F172A] tabular-nums">
+                <strong class="text-[#0284C7]">N = 314</strong> hoạt động
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Brief Card -->
+      <div class="ed-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-[#E2E8F0]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#0F172A] shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-[#64748B] block">Executive Brief · Quyết định trong 30 giây</span>
+              <h2 class="font-display text-base font-bold text-[#0F172A]">
+                Sản phẩm có đang giúp người học hiểu bài trước buổi lớp không &amp; AI có đáng đầu tư tiếp?
+              </h2>
+            </div>
+          </div>
+          <span class="font-mono text-xs text-[#64748B] bg-[#F8FAFC] px-2.5 py-1 rounded border border-[#E2E8F0] self-start sm:self-center">
+            DỮ LIỆU ĐẾN 30/11/2026
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-white border border-[#E2E8F0] border-l-4 border-l-[#0D7A6E] p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[13px] font-semibold text-[#0F172A]">
+                1. Có giúp người học hiểu bài trước buổi lớp không?
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#F0FDFA] text-[#0D7A6E] border border-[#99F6E4]">
+                CÓ · TÍN HIỆU TÍCH CỰC
+              </span>
+            </div>
+            <p class="text-[13px] text-[#475569] leading-relaxed">
+              Nhóm học sâu hoàn thành <strong class="font-mono text-[#0F172A]">≥1 video (≥80%)</strong> kết hợp tự dùng <strong class="font-mono text-[#0F172A]">AI/Sổ</strong> (<strong class="font-mono text-[#0D7A6E]">19,4%</strong> = <span class="font-mono">114/589</span>) đạt W1 Retention <strong class="font-mono text-[#0D7A6E]">64,2%</strong>. Toàn nhóm <span class="font-medium text-[#0F172A]">Activated 7 ngày đầu</span> (<span class="font-mono">32,8%</span>) giữ chân W1 <strong class="font-mono text-[#0D7A6E]">56,1%</strong> vs <span class="font-mono">22,0%</span> nhóm chưa đạt (gấp <strong class="font-mono text-[#0D7A6E]">2,55×</strong>).
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-white border border-[#E2E8F0] border-l-4 border-l-[#4338CA] p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[13px] font-semibold text-[#0F172A]">
+                2. Tính năng AI có đáng đầu tư tiếp không?
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE]">
+                ĐẦU TƯ CÓ CHỌN LỌC
+              </span>
+            </div>
+            <p class="text-[13px] text-[#475569] leading-relaxed">
+              Tập trung đầu tư vào <strong class="text-[#0F172A]">Trợ giảng AI Snoop</strong> &amp; <strong class="text-[#0F172A]">Sổ hiểu bài</strong> (<span class="font-mono">29,0%</span> tự gõ chat đạt W1 Ret <strong class="font-mono text-[#4338CA]">51,0%</strong> vs <span class="font-mono">23,7%</span> không chat; <span class="font-mono">64%</span> người viết Sổ sửa ≥2 lần), đồng thời tinh gọn <strong class="text-[#0F172A]">Bạn học AI tự hiện</strong> (<span class="font-mono text-[#C2410C]">16.343</span> lời tự phát chỉ có <strong class="font-mono text-[#C2410C]">1,02%</strong> đáp lại, riêng Dino <span class="font-mono">0,00%</span>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- TẦNG 2: PHẦN A · TỔNG QUAN CHO SẾP (6 THẺ KPI, BỐ CỤC LƯỚI 3x2)    -->
+    <!-- =================================================================== -->
+    <section id="section-a" class="space-y-4 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded bg-[#0F172A] font-mono text-xs font-semibold text-white">PHẦN A</span>
+          <h2 class="font-display text-lg font-bold text-[#0F172A]">Tổng quan cho Sếp (6 KPI Scorecards · Lưới 3×2)</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs text-[#475569]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0D7A6E]"></span>Outcome / North Star</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#4338CA]"></span>Output chính</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#C2410C]"></span>Guardrail</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- THẺ 1 -->
+        <article class="ed-card p-5 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-[3px] bg-[#0D7A6E]"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#F0FDFA] text-[#0D7A6E] border border-[#99F6E4]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                North Star · Outcome
+              </span>
+              <span class="font-mono text-[11px] text-[#64748B]">01</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-semibold text-[#0F172A] mb-1">Học sâu kết hợp Video + AI/Sổ</h3>
+                <div class="flex items-baseline gap-2 tabular-nums">
+                  <span class="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">19,4%</span>
+                  <span class="font-mono text-xs font-semibold text-[#0D7A6E]">(114 / 589)</span>
+                </div>
+              </div>
+              <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="#E2E8F0" stroke-width="4.5" />
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="#0D7A6E" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="111.41" />
+                </svg>
+                <span class="absolute font-mono text-[10px] font-bold text-[#0D7A6E] tabular-nums">19,4%</span>
+              </div>
+            </div>
+            <p class="text-xs text-[#475569] leading-relaxed mt-2.5">
+              Vừa hoàn thành ≥1 video (≥80% độ dài duy nhất) vừa tự hỏi AI hoặc viết Sổ hiểu bài.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/80 text-[#0D7A6E] font-mono tabular-nums flex items-center justify-between">
+              <span>W1 Retention nhóm này (N=109)</span>
+              <strong>64,2%</strong>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-[#64748B] tabular-nums">
+              <span>Mẫu số:</span>
+              <span class="text-[#0F172A] font-semibold">589 hoạt động (06/10–30/11)</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- THẺ 2 -->
+        <article class="ed-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#F0FDFA] text-[#0D7A6E] border border-[#99F6E4]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                Chỉ báo sớm · Outcome
+              </span>
+              <span class="font-mono text-[11px] text-[#64748B]">02</span>
+            </div>
+            <h3 class="text-sm font-semibold text-[#0F172A] mb-1">Activation 7 ngày đầu</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">32,8%</span>
+              <span class="font-mono text-xs font-semibold text-[#0D7A6E]">(193 / 589)</span>
+            </div>
+            <p class="text-xs text-[#475569] leading-relaxed mt-2.5">
+              Hoàn thành ≥1 video (≥80%) hoặc viết ≥1 ý Sổ trong 7 ngày đầu kể từ phiên đầu tiên.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/80 text-[#0D7A6E] font-mono tabular-nums flex items-center justify-between">
+              <span>W1 Ret: <strong>56,1%</strong> vs 22,0%</span>
+              <span class="font-bold">gấp 2,55×</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-[#64748B] tabular-nums">
+              <span>Mẫu số:</span>
+              <span class="text-[#0F172A] font-semibold">589 người hoạt động</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- THẺ 3 -->
+        <article class="ed-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#F0FDFA] text-[#0D7A6E] border border-[#99F6E4]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                Outcome
+              </span>
+              <span class="font-mono text-[11px] text-[#64748B]">03</span>
+            </div>
+            <h3 class="text-sm font-semibold text-[#0F172A] mb-1">Retention Tuần 1 (W1)</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">33,5%</span>
+              <span class="font-mono text-xs font-semibold text-[#0D7A6E]">(179 / 534)</span>
+            </div>
+            <p class="text-xs text-[#475569] leading-relaxed mt-2.5">
+              Quay lại học ít nhất 1 ngày khác trong Ngày 7–13 (phù hợp nhịp tuần học).
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/80 text-[#0D7A6E] font-mono tabular-nums flex items-center justify-between">
+              <span>W2 giữ ổn định</span>
+              <strong>32,0% (165 / 515)</strong>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-[#64748B] tabular-nums">
+              <span>Mẫu số:</span>
+              <span class="text-[#0F172A] font-semibold">534 người vào đầu ≤23/11</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- THẺ 4 -->
+        <article class="ed-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#F0FDFA] text-[#0D7A6E] border border-[#99F6E4]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Outcome · Video
+              </span>
+              <span class="font-mono text-[11px] text-[#64748B]">04</span>
+            </div>
+            <h3 class="text-sm font-semibold text-[#0F172A] mb-1">Hoàn thành Video thực chất</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">42,5%</span>
+              <span class="font-mono text-xs font-semibold text-[#0D7A6E]">(2.095 / 4.931)</span>
+            </div>
+            <p class="text-xs text-[#475569] leading-relaxed mt-2.5">
+              Cặp người×video có độ dài đạt ≥80% độ dài duy nhất (đã khử đoạn xem trùng).
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/80 text-[#0D7A6E] font-mono tabular-nums flex items-center justify-between">
+              <span>Người xem hoàn thành ≥1 bài</span>
+              <strong>35,6% (208 / 584)</strong>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-[#64748B] tabular-nums">
+              <span>Mẫu số:</span>
+              <span class="text-[#0F172A] font-semibold">4.931 cặp có độ dài</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- THẺ 5 -->
+        <article class="ed-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                Output · AI
+              </span>
+              <span class="font-mono text-[11px] text-[#64748B]">05</span>
+            </div>
+            <h3 class="text-sm font-semibold text-[#0F172A] mb-1">Dùng Trợ giảng AI tự viết</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">29,0%</span>
+              <span class="font-mono text-xs font-semibold text-[#4338CA]">(171 / 589)</span>
+            </div>
+            <p class="text-xs text-[#475569] leading-relaxed mt-2.5">
+              Người học chủ động tự gõ câu hỏi hoặc trả lời AI (đã tách riêng tin bấm nút).
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE]/80 text-[#4338CA] font-mono tabular-nums">
+              <div>Tính cả bấm nút: <strong>34,8%</strong> (205 người)</div>
+              <div class="mt-0.5">W1 Ret tự chat: <strong>51,0%</strong> vs 23,7%</div>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-[#64748B] tabular-nums">
+              <span>Mẫu số:</span>
+              <span class="text-[#0F172A] font-semibold">589 người hoạt động</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- THẺ 6 -->
+        <article class="ed-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Guardrail
+              </span>
+              <span class="font-mono text-[11px] text-[#64748B]">06</span>
+            </div>
+            <h3 class="text-sm font-semibold text-[#0F172A] mb-1">Tỷ lệ tin AI tự điền từ nút bấm</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A]">32,5%</span>
+              <span class="font-mono text-xs font-semibold text-[#C2410C]">(532 / 1.636)</span>
+            </div>
+            <p class="text-xs text-[#475569] leading-relaxed mt-2.5">
+              Tin chat sinh tự động từ nút bấm slide / câu sai / nút Sổ hiểu bài.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] font-mono tabular-nums">
+              Phụ: <strong>4,4%</strong> ended tua cuối (&lt;80%) · <strong>2,44s</strong> độ trễ TV
+            </div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-[#64748B] tabular-nums">
+              <span>Mẫu số:</span>
+              <span class="text-[#0F172A] font-semibold">1.636 tin chat khung chung</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TẦNG 3: PHẦN B · PHÂN TÍCH 3 TÍNH NĂNG (BIỂU ĐỒ + ANALYTICS TABLES) -->
+    <!-- =================================================================== -->
+    <section id="section-b" class="space-y-6 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded bg-[#0F172A] font-mono text-xs font-semibold text-white">PHẦN B</span>
+          <h2 class="font-display text-lg font-bold text-[#0F172A]">Phân tích sâu 3 Tính năng (Biểu đồ tương tác &amp; Bảng Analytics)</h2>
+        </div>
+        <span class="text-xs font-mono text-[#64748B]">Số liệu xác thực 100% từ 03–08 CSV (tập sạch)</span>
+      </div>
+
+      <!-- TÍNH NĂNG 1: VIDEO BÀI GIẢNG -->
+      <article class="ed-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+          <div>
+            <div class="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0D7A6E] mb-1">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              <span>TÍNH NĂNG 1 · VIDEO BÀI GIẢNG</span>
+            </div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#0F172A]">
+              “Người học bỏ dở video ở mốc nào &amp; nhịp độ xem biến đổi thế nào theo ngày học?”
+            </h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-xs text-[#0F172A] tabular-nums self-start sm:self-center">
+            N = 4.931 cặp người×video
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Left: Chart (5 cols) -->
+          <div class="xl:col-span-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-[#0D7A6E] inline-block"></span>% cặp đạt đoạn duy nhất</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-[#0284C7] inline-block"></span>% cặp chạm mốc xa nhất</span>
+            </div>
+            <div id="video-svg-wrap" class="w-full overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-2"></div>
+            <div class="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] p-3 flex items-start gap-2.5 text-xs">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              <p class="text-[#475569] leading-relaxed">
+                <strong class="text-[#0F172A]">Insight:</strong> Tụt <strong class="font-mono text-[#C2410C]">46,8%</strong> ngay 10% đầu (mở trang không phát), nhưng qua được 10% thì <strong class="font-mono text-[#0D7A6E]">79,9%</strong> (<span class="font-mono text-[#0F172A]">2.095/2.622</span>) xem trọn ≥80%.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Table 1 (7 cols) — 100% VERIFIED FROM 04_video_events.csv -->
+          <div class="xl:col-span-7 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#F0FDFA] border border-[#99F6E4] font-mono text-[11px] font-semibold text-[#0D7A6E]">BẢNG ANALYTICS 1</span>
+                <h4 class="text-xs sm:text-sm font-semibold text-[#0F172A]">Hiệu suất Video theo Nhóm ngày học (tập sạch · 4.931 cặp)</h4>
+              </div>
+              <span class="font-mono text-[11px] text-[#64748B]">04_video_events</span>
+            </div>
+
+            <div class="analytics-table-wrap">
+              <table class="analytics-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>Nhóm ngày học</th>
+                    <th class="text-right">Số cặp mở</th>
+                    <th class="text-right">Qua mốc 10%</th>
+                    <th class="text-right">Hoàn thành ≥80%</th>
+                    <th class="text-right">Dừng TB / cặp</th>
+                    <th class="text-right">Tua TB / cặp</th>
+                  </tr>
+                </thead>
+                <tbody class="font-mono text-xs">
+                  <tr>
+                    <td class="font-sans font-semibold text-[#0F172A]">Ngày 1 <span class="text-[11px] font-normal text-[#64748B]">(Khởi đầu)</span></td>
+                    <td class="text-right">1.111</td>
+                    <td class="text-right text-[#C2410C]">36,8%</td>
+                    <td class="text-right text-[#C2410C] font-semibold">26,2%</td>
+                    <td class="text-right text-[#475569]">2,6 lần</td>
+                    <td class="text-right text-[#475569]">1,3 lần</td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-medium text-[#0F172A]">Ngày 2</td>
+                    <td class="text-right">555</td>
+                    <td class="text-right text-[#475569]">49,2%</td>
+                    <td class="text-right font-semibold text-[#0D7A6E]">38,0%</td>
+                    <td class="text-right text-[#475569]">3,2 lần</td>
+                    <td class="text-right text-[#475569]">1,2 lần</td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-medium text-[#0F172A]">Ngày 3–5</td>
+                    <td class="text-right">1.356</td>
+                    <td class="text-right text-[#475569]">57,5%</td>
+                    <td class="text-right font-semibold text-[#0D7A6E]">47,7%</td>
+                    <td class="text-right text-[#475569]">2,5 lần</td>
+                    <td class="text-right text-[#475569]">1,0 lần</td>
+                  </tr>
+                  <tr class="bg-[#F0FDFA]/50">
+                    <td class="font-sans font-semibold text-[#0D7A6E]">Ngày 6–9 <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F0FDFA] border border-[#99F6E4] ml-1">ĐỈNH HOÀN THÀNH</span></td>
+                    <td class="text-right font-semibold">1.132</td>
+                    <td class="text-right font-semibold text-[#0D7A6E]">67,0%</td>
+                    <td class="text-right font-bold text-[#0D7A6E]">57,3%</td>
+                    <td class="text-right text-[#0F172A] font-semibold">3,3 lần</td>
+                    <td class="text-right text-[#0F172A] font-semibold">1,4 lần</td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-medium text-[#0F172A]">Ngày 10–14</td>
+                    <td class="text-right">500</td>
+                    <td class="text-right text-[#475569]">59,2%</td>
+                    <td class="text-right font-semibold text-[#0D7A6E]">50,2%</td>
+                    <td class="text-right text-[#475569]">2,4 lần</td>
+                    <td class="text-right text-[#475569]">1,0 lần</td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-medium text-[#0F172A]">Ngày 15–27</td>
+                    <td class="text-right">277</td>
+                    <td class="text-right text-[#C2410C]">38,3%</td>
+                    <td class="text-right text-[#C2410C] font-semibold">16,6%</td>
+                    <td class="text-right text-[#475569]">0,7 lần</td>
+                    <td class="text-right text-[#475569]">1,1 lần</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[11.5px] text-[#64748B] leading-relaxed">
+              * Ngày 1 có tỷ lệ rơi trước 10% cao nhất (<span class="font-mono">63,2%</span>) do người học vào xem thử/lướt giao diện; những người đi tiếp đến <strong class="text-[#0F172A]">Ngày 6–9</strong> đạt đỉnh hoàn thành <strong class="font-mono text-[#0D7A6E]">57,3%</strong> với tần suất dừng suy ngẫm cao nhất (<span class="font-mono">3,3 lần/cặp</span>).
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- TÍNH NĂNG 2: SỔ HIỂU BÀI -->
+      <article class="ed-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+          <div>
+            <div class="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#4338CA] mb-1">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              <span>TÍNH NĂNG 2 · SỔ HIỂU BÀI (RA MẮT 17/11 – 30/11/2026)</span>
+            </div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#0F172A]">
+              “Từ ngày ra mắt, ai mở, ai viết, ai sửa lại &amp; chiều sâu ghi chép ra sao?”
+            </h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-xs text-[#0F172A] tabular-nums self-start sm:self-center">
+            N = 314 hoạt động ≥17/11
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Funnel (5 cols) -->
+          <div class="lg:col-span-5 flex flex-col justify-between space-y-2.5">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Phễu chuyển đổi 4 bước (17/11–30/11)</div>
+            <div class="ed-subcard p-2.5">
+              <div class="flex justify-between text-xs font-mono tabular-nums mb-1.5">
+                <span class="font-sans text-[#475569]">1. Hoạt động từ 17/11</span>
+                <span class="text-[#0F172A] font-bold">314 <span class="text-[#64748B] font-normal">(100%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden"><div class="h-full bg-[#0284C7] rounded-full" style="width: 100%"></div></div>
+            </div>
+            <div class="ed-subcard p-2.5 border-[#C7D2FE]">
+              <div class="flex justify-between text-xs font-mono tabular-nums mb-1.5">
+                <span class="font-sans text-[#0F172A]">2. Mở Sổ hiểu bài</span>
+                <span class="text-[#4338CA] font-bold">113 <span class="text-[#64748B] font-normal">(36,0%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden"><div class="h-full bg-[#4338CA] rounded-full" style="width: 36%"></div></div>
+            </div>
+            <div class="rounded-xl p-2.5 bg-[#FFF7ED] border border-[#FED7AA]">
+              <div class="flex justify-between text-xs font-mono tabular-nums mb-1.5">
+                <span class="font-sans font-medium text-[#0F172A]">3. Viết ≥1 ý chính</span>
+                <span class="text-[#C2410C] font-bold">25 <span class="text-[#64748B] font-normal">(8,0% tổng)</span></span>
+              </div>
+              <div class="w-full h-2 bg-[#FED7AA]/60 rounded-full overflow-hidden mb-1.5"><div class="h-full bg-[#C2410C] rounded-full" style="width: 11%"></div></div>
+              <div class="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                <span class="text-[#C2410C] font-semibold">Nút thắt Mở → Viết</span>
+                <span class="px-1.5 py-0.5 rounded bg-white text-[#C2410C] border border-[#FED7AA] font-bold">22,1%</span>
+              </div>
+            </div>
+            <div class="rounded-xl p-2.5 bg-[#F0FDFA] border border-[#99F6E4]">
+              <div class="flex justify-between text-xs font-mono tabular-nums mb-1.5">
+                <span class="font-sans font-medium text-[#0F172A]">4. Sửa lại ≥2 lần</span>
+                <span class="text-[#0D7A6E] font-bold">16 <span class="text-[#64748B] font-normal">(5,1%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-[#99F6E4]/60 rounded-full overflow-hidden mb-1.5"><div class="h-full bg-[#0D7A6E] rounded-full" style="width: 7%"></div></div>
+              <div class="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                <span class="text-[#0D7A6E] font-semibold">Tỷ lệ sửa sâu</span>
+                <span class="px-1.5 py-0.5 rounded bg-white text-[#0D7A6E] border border-[#99F6E4] font-bold">64,0% người viết</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Column Chart (7 cols) -->
+          <div class="lg:col-span-7 ed-subcard p-4 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-[#0F172A]">Diễn biến theo ngày (17/11 – 30/11/2026)</span>
+              <div class="flex items-center gap-3 text-[11px] font-mono text-[#475569]">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#4338CA]"></span>Mở</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#C2410C]"></span>Viết</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#0D7A6E]"></span>Sửa ≥2</span>
+              </div>
+            </div>
+            <div id="notebook-svg-wrap" class="w-full flex-1 flex items-center"></div>
+          </div>
+        </div>
+
+        <!-- Table 2 — 100% VERIFIED FROM 07 & 08 -->
+        <div class="space-y-2.5 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-[#EEF2FF] border border-[#C7D2FE] font-mono text-[11px] font-semibold text-[#4338CA]">BẢNG ANALYTICS 2</span>
+              <h4 class="text-xs sm:text-sm font-semibold text-[#0F172A]">Phân rã Hành vi &amp; Chiều sâu Sổ hiểu bài (07_notebook_entries &amp; 08_notebook_events)</h4>
+            </div>
+            <span class="font-mono text-[11px] text-[#64748B]">101 ý chính / 25 người viết sạch</span>
+          </div>
+
+          <div class="analytics-table-wrap">
+            <table class="analytics-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>Hạng mục hành vi trong Sổ</th>
+                  <th class="text-right">Số lượng ghi nhận</th>
+                  <th class="text-right">Số học viên</th>
+                  <th>Chỉ số chiều sâu / Trung vị</th>
+                  <th>Ý nghĩa hành vi học tập</th>
+                </tr>
+              </thead>
+              <tbody class="font-mono text-xs">
+                <tr>
+                  <td class="font-sans font-semibold text-[#0F172A]">Tổng số ý chính đã viết</td>
+                  <td class="text-right font-bold text-[#4338CA]">101 ý</td>
+                  <td class="text-right">25 người</td>
+                  <td><strong class="text-[#0F172A]">4,04 ý</strong> / người viết</td>
+                  <td class="font-sans text-[#475569]">Nhóm vượt qua rào cản viết đều ghi chép rất dày dặn</td>
+                </tr>
+                <tr>
+                  <td class="font-sans font-medium text-[#0F172A]">Ý nhờ Snoop nhận xét · 1 lần</td>
+                  <td class="text-right">61 ý</td>
+                  <td class="text-right">9 người <span class="text-[#64748B] text-[10px]">(max=1)</span></td>
+                  <td>1 lần kiểm tra hiểu bài</td>
+                  <td class="font-sans text-[#475569]">Kiểm tra sơ bộ ý chính ngay sau bản viết đầu tiên (+4 ý 0 lần)</td>
+                </tr>
+                <tr>
+                  <td class="font-sans font-medium text-[#0F172A]">Ý nhờ Snoop nhận xét · 2 lần</td>
+                  <td class="text-right">26 ý</td>
+                  <td class="text-right">8 người <span class="text-[#64748B] text-[10px]">(max=2)</span></td>
+                  <td>2 vòng viết → sửa</td>
+                  <td class="font-sans text-[#475569]">Chỉnh sửa diễn đạt theo góp ý phần thiếu của Snoop</td>
+                </tr>
+                <tr class="bg-[#F0FDFA]/50">
+                  <td class="font-sans font-semibold text-[#0D7A6E]">Ý nhờ Snoop nhận xét · ≥3 lần</td>
+                  <td class="text-right font-bold text-[#0D7A6E]">10 ý</td>
+                  <td class="text-right font-semibold text-[#0D7A6E]">8 người <span class="text-[#0D7A6E] text-[10px]">(max≥3)</span></td>
+                  <td><strong class="text-[#0D7A6E]">3–20 vòng</strong> tinh chỉnh</td>
+                  <td class="font-sans text-[#0D7A6E]">Nhóm đào sâu nhất, liên tục đối chiếu lại đến khi hiểu trọn ý</td>
+                </tr>
+                <tr>
+                  <td class="font-sans font-medium text-[#0F172A]">Nghe lại đoạn giảng từ Sổ</td>
+                  <td class="text-right font-semibold text-[#0284C7]">56 lượt</td>
+                  <td class="text-right">20 người</td>
+                  <td>Trung vị <strong class="text-[#0284C7]">110,5 giây</strong></td>
+                  <td class="font-sans text-[#475569]">Quay lại nghe đúng mốc giảng để kiểm chứng ý mình viết</td>
+                </tr>
+                <tr>
+                  <td class="font-sans font-medium text-[#0F172A]">Trả lời câu tình huống Ôn tập</td>
+                  <td class="text-right">6 lượt</td>
+                  <td class="text-right">5 người</td>
+                  <td>Tỷ lệ ôn tập còn thấp</td>
+                  <td class="font-sans text-[#C2410C]">Cần nhắc ôn tập tự động trước giờ lên lớp để khai thác giá trị</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] p-3 flex items-start gap-2.5 text-xs">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <p class="text-[#475569] leading-relaxed">
+            <strong class="text-[#0F172A]">Insight:</strong> Nút thắt lớn nhất nằm ở bước <strong class="font-mono text-[#C2410C]">Mở → Viết (22,1%)</strong>, đột biến ngày <strong class="font-mono text-[#4338CA]">27/11 (45 mở / 9 viết / 7 sửa)</strong> rồi tụt ngay hôm sau — nhưng ai đã viết đều rất sâu (<strong class="font-mono text-[#0D7A6E]">4,04 ý/người</strong>, <strong class="font-mono text-[#0D7A6E]">64,0%</strong> sửa lại ≥2 lần).
+          </p>
+        </div>
+      </article>
+
+      <!-- TÍNH NĂNG 3: TRỢ GIẢNG AI & BẠN HỌC AI -->
+      <article class="ed-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+          <div>
+            <div class="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#4338CA] mb-1">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"></path></svg>
+              <span>TÍNH NĂNG 3 · TRỢ GIẢNG AI SNOOP &amp; 4 BẠN HỌC AI</span>
+            </div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#0F172A]">
+              “Người học hỏi AI ở ngày học nào, phút thứ mấy &amp; hiệu suất từng nhân vật AI ra sao?”
+            </h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-[#64748B] mr-1">Lọc điểm nóng:</span>
+            <button type="button" data-filter="all" class="bubble-filter-btn px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-[#0F172A] text-white border border-[#0F172A] transition-colors">Tất cả điểm</button>
+            <button type="button" data-filter="button-heavy" class="bubble-filter-btn px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] hover:bg-[#FFEDD5] transition-colors">Bấm nút ≥50%</button>
+            <button type="button" data-filter="typed-heavy" class="bubble-filter-btn px-3 py-1.5 rounded-lg font-mono text-xs font-semibold bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] hover:bg-[#E0E7FF] transition-colors">Chủ yếu tự viết</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-8 ed-subcard p-4 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold text-[#0F172A]">Ma trận điểm nóng: Ngày học (Ngày 1–14) × Phút (P0–P6)</span>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[#475569]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#EEF2FF] border-2 border-[#4338CA]"></span>Tự viết chiếm đa số</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FFF7ED] border-2 border-[#C2410C]"></span>Bấm nút ≥50%</span>
+              </div>
+            </div>
+            <div id="bubble-svg-wrap" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col justify-between gap-4">
+            <div class="ed-subcard p-4 space-y-3 flex-1 flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-[#0F172A]">Cơ cấu 1.636 tin Trợ giảng AI</span>
+                  <span class="font-mono text-xs font-semibold text-[#4338CA]">Ngày 1: 30,3% (496)</span>
+                </div>
+                <div class="w-full h-3 rounded-full overflow-hidden flex bg-[#E2E8F0] gap-0.5">
+                  <div class="h-full bg-[#4338CA] rounded-l-full" style="width: 67.5%"></div>
+                  <div class="h-full bg-[#C2410C] rounded-r-full" style="width: 32.5%"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 font-mono tabular-nums">
+                  <div class="p-2.5 rounded-lg bg-white border border-[#C7D2FE]">
+                    <div class="text-[11px] text-[#4338CA] font-semibold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#4338CA]"></span>Tự viết</div>
+                    <div class="text-lg font-bold text-[#0F172A] mt-0.5">67,5%</div>
+                    <div class="text-[11px] text-[#64748B]">1.104 tin chat</div>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-white border border-[#FED7AA]">
+                    <div class="text-[11px] text-[#C2410C] font-semibold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#C2410C]"></span>Bấm nút</div>
+                    <div class="text-lg font-bold text-[#0F172A] mt-0.5">32,5%</div>
+                    <div class="text-[11px] text-[#64748B]">532 tin tự điền</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VERIFIED breakdown of 532 auto-filled messages -->
+              <div class="p-3 rounded-lg bg-white border border-[#E2E8F0] space-y-2 font-mono tabular-nums">
+                <div class="text-[11px] font-sans font-semibold text-[#0F172A]">Phân rã 532 tin bấm nút tự điền:</div>
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-sans text-[#475569]">Bôi đen giải thích Slide</span>
+                    <span class="font-semibold text-[#C2410C]">423 tin <span class="text-[#64748B] font-normal">(79,5%)</span></span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-sans text-[#475569]">Nút giải thích câu sai</span>
+                    <span class="font-semibold text-[#0F172A]">103 tin <span class="text-[#64748B] font-normal">(19,4%)</span></span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-sans text-[#475569]">Nút "Hỏi thêm" từ Sổ</span>
+                    <span class="font-semibold text-[#0D7A6E]">6 tin <span class="text-[#64748B] font-normal">(1,1%)</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table 3 — 100% VERIFIED FROM 05 & 06 -->
+        <div class="space-y-2.5 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-[#EEF2FF] border border-[#C7D2FE] font-mono text-[11px] font-semibold text-[#4338CA]">BẢNG ANALYTICS 3</span>
+              <h4 class="text-xs sm:text-sm font-semibold text-[#0F172A]">Đối chiếu Hiệu suất 5 Nhân vật AI (05_tutor_chat &amp; 06_ai_classmate_messages · khung ≥06/10)</h4>
+            </div>
+            <span class="font-mono text-[11px] text-[#64748B]">Tổng tự hiện: 16.343 → 167 lượt đáp (1,02%)</span>
+          </div>
+
+          <div class="analytics-table-wrap">
+            <table class="analytics-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>Nhân vật AI</th>
+                  <th>Vai trò &amp; Cơ chế kích hoạt</th>
+                  <th class="text-right">Lượt tự hiện (06)</th>
+                  <th class="text-right">Lượt đáp lời (05)</th>
+                  <th class="text-right">Tỷ lệ đáp lời</th>
+                  <th class="text-right">Gọi @tên / Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody class="font-mono text-xs">
+                <tr class="bg-[#F0FDFA]/50">
+                  <td class="font-sans font-bold text-[#0D7A6E]">Trợ giảng Snoop</td>
+                  <td class="font-sans text-[#0F172A]">Trả lời trực tiếp (1.636 tin) + lời chêm theo mốc</td>
+                  <td class="text-right">6.962 lượt</td>
+                  <td class="text-right font-bold text-[#0D7A6E]">5 đáp <span class="text-[#64748B] font-normal">(+1.636 hỏi)</span></td>
+                  <td class="text-right font-bold text-[#0D7A6E]">29,0% tự viết</td>
+                  <td class="text-right font-semibold text-[#0284C7]">Độ trễ TV: 2,44s</td>
+                </tr>
+                <tr>
+                  <td class="font-sans font-semibold text-[#0F172A]">Ducky Hay Hỏi</td>
+                  <td class="font-sans text-[#475569]">Bạn học AI · Tự bật câu hỏi ngược gợi mở</td>
+                  <td class="text-right">2.839 lượt</td>
+                  <td class="text-right font-semibold text-[#4338CA]">90 lượt</td>
+                  <td class="text-right font-semibold text-[#0D7A6E]">3,17%</td>
+                  <td class="text-right text-[#475569]">6 lượt @Ducky</td>
+                </tr>
+                <tr>
+                  <td class="font-sans font-semibold text-[#0F172A]">Naveen Thinking</td>
+                  <td class="font-sans text-[#475569]">Bạn học AI · Tự bật phân tích tình huống sâu</td>
+                  <td class="text-right">2.933 lượt</td>
+                  <td class="text-right font-semibold text-[#4338CA]">67 lượt</td>
+                  <td class="text-right font-semibold text-[#0D7A6E]">2,28%</td>
+                  <td class="text-right text-[#475569]">6 lượt @Naveen</td>
+                </tr>
+                <tr>
+                  <td class="font-sans font-medium text-[#475569]">Cụt Tinh Nghịch</td>
+                  <td class="font-sans text-[#64748B]">Bạn học AI · Chêm lời tạo không khí lớp</td>
+                  <td class="text-right text-[#64748B]">490 lượt</td>
+                  <td class="text-right text-[#475569]">5 lượt</td>
+                  <td class="text-right text-[#475569]">1,02%</td>
+                  <td class="text-right text-[#475569]">8 lượt @Cụt</td>
+                </tr>
+                <tr>
+                  <td class="font-sans font-medium text-[#475569]">Dino Thích Viết</td>
+                  <td class="font-sans text-[#64748B]">Bạn học AI · Tự bật ghi chú một chiều</td>
+                  <td class="text-right text-[#C2410C]">3.119 lượt</td>
+                  <td class="text-right text-[#C2410C] font-semibold">0 lượt</td>
+                  <td class="text-right text-[#C2410C] font-semibold">0,00%</td>
+                  <td class="text-right text-[#64748B]">3 lượt @Dino</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] p-3 flex items-start gap-2.5 text-xs">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4338CA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <p class="text-[#475569] leading-relaxed">
+            <strong class="text-[#0F172A]">Insight:</strong> Ngày 1 chiếm <strong class="font-mono text-[#4338CA]">30,3%</strong> tổng chat (<span class="font-mono text-[#0F172A]">496/1.636</span>), đỉnh ở <strong class="font-mono text-[#C2410C]">Ngày 1 phút 3 (103 tin, 56% bấm nút slide)</strong>. Trong mảng Bạn học AI, chỉ <strong class="text-[#0F172A]">Ducky (3,17%)</strong> và <strong class="text-[#0F172A]">Naveen (2,28%)</strong> thực sự kích thích học viên đáp lời (94% tổng số lượt trả lời), còn Dino tự hiện 3.119 lần nhưng nhận <strong class="font-mono text-[#C2410C]">0 lượt đáp</strong>.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TẦNG 4: PHẦN C · PHÂN TÍCH COHORT & PHÂN NHÓM NGƯỜI DÙNG (CHẶNG 4) -->
+    <!-- =================================================================== -->
+    <section id="section-c" class="space-y-5 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded bg-[#0F172A] font-mono text-xs font-semibold text-white">PHẦN C</span>
+          <h2 class="font-display text-lg font-bold text-[#0F172A]">Phân tích Cohort &amp; Phân nhóm Người dùng (Cơ sở Chặng 4)</h2>
+        </div>
+        <span class="text-xs font-mono text-[#64748B]">Đối chiếu toàn bộ 2.036 tài khoản sạch (01_learners)</span>
+      </div>
+
+      <!-- 3 Context Benchmark Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono tabular-nums">
+        <div class="ed-card border-l-4 border-l-[#C2410C] p-4 flex items-center gap-3.5">
+          <div class="w-9 h-9 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#C2410C] shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-[#C2410C]">66,9%</div>
+            <div class="font-sans text-xs font-semibold text-[#0F172A]">tài khoản chưa từng mở app</div>
+            <div class="text-[11px] text-[#64748B]">1.362 / 2.036 tài khoản sạch</div>
+          </div>
+        </div>
+
+        <div class="ed-card border-l-4 border-l-[#0D7A6E] p-4 flex items-center gap-3.5">
+          <div class="w-9 h-9 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] flex items-center justify-center text-[#0D7A6E] shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-[#0D7A6E]">67,9%</div>
+            <div class="font-sans text-xs font-semibold text-[#0F172A]">quay lại ≥2 ngày khác nhau</div>
+            <div class="text-[11px] text-[#64748B]">400 / 589 người hoạt động</div>
+          </div>
+        </div>
+
+        <div class="ed-card border-l-4 border-l-[#0284C7] p-4 flex items-center gap-3.5">
+          <div class="w-9 h-9 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] flex items-center justify-center text-[#0284C7] shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-[#0284C7]">2,44s</div>
+            <div class="font-sans text-xs font-semibold text-[#0F172A]">độ trễ AI trung vị</div>
+            <div class="text-[11px] text-[#64748B]">Phản hồi Trợ giảng AI Snoop (p90: 4,73s)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table 4 — 100% VERIFIED FROM 01_learners.csv -->
+      <article class="ed-card p-5 sm:p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-[#F0FDFA] border border-[#99F6E4] font-mono text-[11px] font-semibold text-[#0D7A6E]">BẢNG ANALYTICS 4</span>
+            <h3 class="font-display text-base font-bold text-[#0F172A]">Hiệu quả Chuyển đổi theo Nhóm lớp / Cohort (01_learners × Khung chuẩn 06/10–30/11)</h3>
+          </div>
+          <span class="font-mono text-xs text-[#0D7A6E] font-semibold">AI20K Level 3-4 đóng góp 96,5% North Star (110/114)</span>
+        </div>
+
+        <div class="analytics-table-wrap">
+          <table class="analytics-table tabular-nums">
+            <thead>
+              <tr>
+                <th>Nhóm lớp / Cohort</th>
+                <th class="text-right">TK sạch</th>
+                <th class="text-right">Hoạt động khung chung</th>
+                <th class="text-right">Xong ≥1 Video</th>
+                <th class="text-right">Tự chat AI</th>
+                <th class="text-right">Viết Sổ</th>
+                <th class="text-right">North Star</th>
+                <th class="text-right">W1 Retention</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono text-xs">
+              <tr class="bg-[#F0FDFA]/50">
+                <td class="font-sans font-bold text-[#0D7A6E]">
+                  AI20K Level 3-4
+                  <span class="block text-[11px] font-normal text-[#475569]">Nhóm triển khai Preclass chính thức</span>
+                </td>
+                <td class="text-right font-semibold">721</td>
+                <td class="text-right font-semibold text-[#0F172A]">487 <span class="text-[#0D7A6E]">(67,5%)</span></td>
+                <td class="text-right font-semibold">194</td>
+                <td class="text-right font-semibold text-[#4338CA]">157</td>
+                <td class="text-right font-semibold text-[#4338CA]">25</td>
+                <td class="text-right font-bold text-[#0D7A6E]">110 <span class="text-[11px]">(96,5%)</span></td>
+                <td class="text-right font-bold text-[#0D7A6E]">38,8%</td>
+              </tr>
+              <tr>
+                <td class="font-sans font-medium text-[#0F172A]">Lớp 3A <span class="text-[11px] font-normal text-[#64748B]">(K4)</span></td>
+                <td class="text-right">329</td>
+                <td class="text-right">44 <span class="text-[#64748B]">(13,4%)</span></td>
+                <td class="text-right">6</td>
+                <td class="text-right">7</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right">1</td>
+                <td class="text-right text-[#475569]">16,3%</td>
+              </tr>
+              <tr>
+                <td class="font-sans font-medium text-[#0F172A]">Lớp 3B <span class="text-[11px] font-normal text-[#64748B]">(K4)</span></td>
+                <td class="text-right">328</td>
+                <td class="text-right">41 <span class="text-[#64748B]">(12,5%)</span></td>
+                <td class="text-right">7</td>
+                <td class="text-right">6</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right">2</td>
+                <td class="text-right text-[#475569]">9,8%</td>
+              </tr>
+              <tr>
+                <td class="font-sans font-medium text-[#0F172A]">AI20K Level 2</td>
+                <td class="text-right">362</td>
+                <td class="text-right">17 <span class="text-[#C2410C]">(4,7%)</span></td>
+                <td class="text-right">1</td>
+                <td class="text-right">1</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right">1</td>
+                <td class="text-right text-[#C2410C]">0,0%</td>
+              </tr>
+              <tr>
+                <td class="font-sans font-medium text-[#0F172A]">Lớp 2A <span class="text-[11px] font-normal text-[#64748B]">(L2-L3)</span></td>
+                <td class="text-right">148</td>
+                <td class="text-right text-[#C2410C]">0 <span class="text-[#64748B]">(0,0%)</span></td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right text-[#64748B]">—</td>
+              </tr>
+              <tr>
+                <td class="font-sans font-medium text-[#0F172A]">Lớp 2B <span class="text-[11px] font-normal text-[#64748B]">(L2-L3)</span></td>
+                <td class="text-right">148</td>
+                <td class="text-right text-[#C2410C]">0 <span class="text-[#64748B]">(0,0%)</span></td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right text-[#64748B]">0</td>
+                <td class="text-right text-[#64748B]">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Table 5 — 100% VERIFIED MECE SEGMENTS (114+94+69+312+1447 = 2.036) -->
+      <article class="ed-card p-5 sm:p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-[#EEF2FF] border border-[#C7D2FE] font-mono text-[11px] font-semibold text-[#4338CA]">BẢNG ANALYTICS 5</span>
+            <h3 class="font-display text-base font-bold text-[#0F172A]">Phân tầng Hành vi Người dùng (5 nhóm loại trừ lẫn nhau · N = 2.036)</h3>
+          </div>
+          <span class="font-mono text-xs text-[#64748B]">114 + 94 + 69 + 312 (=589 HĐ) + 1.447 = 2.036 TK</span>
+        </div>
+
+        <div class="analytics-table-wrap">
+          <table class="analytics-table tabular-nums">
+            <thead>
+              <tr>
+                <th>Phân nhóm người dùng (MECE)</th>
+                <th class="text-right">Số lượng</th>
+                <th class="text-right">Tỷ trọng</th>
+                <th class="text-right">Ngày học TB</th>
+                <th class="text-right">Cặp Video ≥80%</th>
+                <th class="text-right">W1 Retention</th>
+                <th>Đề xuất hành động sản phẩm</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono text-xs">
+              <tr class="bg-[#F0FDFA]/50">
+                <td class="font-sans">
+                  <span class="font-bold text-[#0D7A6E]">1. Học sâu toàn diện (Pro Users)</span>
+                  <span class="block text-[11px] text-[#475569]">Xong ≥1 video (≥80%) + tự chat AI hoặc viết Sổ</span>
+                </td>
+                <td class="text-right font-bold text-[#0D7A6E]">114</td>
+                <td class="text-right font-semibold text-[#0D7A6E]">5,6% <span class="text-[10px] text-[#64748B]">(19,4% HĐ)</span></td>
+                <td class="text-right font-semibold">6,5 ngày</td>
+                <td class="text-right font-bold text-[#0D7A6E]">62,0%</td>
+                <td class="text-right font-bold text-[#0D7A6E]">64,2%</td>
+                <td class="font-sans text-[#0F172A]">Nhân rộng luồng chuẩn: Xem xong → Gợi ý viết ý Sổ</td>
+              </tr>
+              <tr>
+                <td class="font-sans">
+                  <span class="font-bold text-[#0284C7]">2. Học Video thuần túy</span>
+                  <span class="block text-[11px] text-[#475569]">Xong ≥1 video (≥80%), chưa tự chat AI / viết Sổ</span>
+                </td>
+                <td class="text-right font-semibold">94</td>
+                <td class="text-right text-[#475569]">4,6% <span class="text-[10px] text-[#64748B]">(16,0% HĐ)</span></td>
+                <td class="text-right">4,9 ngày</td>
+                <td class="text-right font-semibold text-[#0284C7]">57,2%</td>
+                <td class="text-right font-semibold text-[#0284C7]">51,6%</td>
+                <td class="font-sans text-[#475569]">Bật lời nhắc viết 1 ý Sổ cuối video để chuyển sang Pro</td>
+              </tr>
+              <tr>
+                <td class="font-sans">
+                  <span class="font-bold text-[#4338CA]">3. Thăm dò AI / Sổ (chưa xong video)</span>
+                  <span class="block text-[11px] text-[#475569]">Có nhắn AI hoặc viết Sổ nhưng chưa xong trọn video</span>
+                </td>
+                <td class="text-right font-semibold">69</td>
+                <td class="text-right text-[#475569]">3,4% <span class="text-[10px] text-[#64748B]">(11,7% HĐ)</span></td>
+                <td class="text-right">2,4 ngày</td>
+                <td class="text-right text-[#64748B]">0,0%</td>
+                <td class="text-right font-semibold text-[#4338CA]">19,6%</td>
+                <td class="font-sans text-[#475569]">Gắn mốc video rõ hơn trong câu trả lời Snoop để kéo xem trọn</td>
+              </tr>
+              <tr>
+                <td class="font-sans">
+                  <span class="font-bold text-[#C2410C]">4. Lướt qua / Rơi rụng sớm</span>
+                  <span class="block text-[11px] text-[#475569]">Có mở phiên trong kỳ nhưng chưa xong video &amp; chưa dùng AI</span>
+                </td>
+                <td class="text-right font-semibold text-[#C2410C]">312</td>
+                <td class="text-right text-[#C2410C]">15,3% <span class="text-[10px] text-[#64748B]">(53,0% HĐ)</span></td>
+                <td class="text-right">2,2 ngày</td>
+                <td class="text-right text-[#C2410C]">0,0%</td>
+                <td class="text-right text-[#C2410C]">18,4%</td>
+                <td class="font-sans text-[#475569]">Xử lý ma sát 10% đầu video &amp; kiểm tra sự kiện video_opened</td>
+              </tr>
+              <tr class="bg-[#F8FAFC]">
+                <td class="font-sans">
+                  <span class="font-semibold text-[#64748B]">5. Chưa kích hoạt trong khung chuẩn</span>
+                  <span class="block text-[11px] text-[#64748B]">1.362 chưa từng mở + 85 chỉ hoạt động trước 06/10</span>
+                </td>
+                <td class="text-right font-semibold text-[#64748B]">1.447</td>
+                <td class="text-right text-[#64748B]">71,1%</td>
+                <td class="text-right text-[#64748B]">0,0 ngày</td>
+                <td class="text-right text-[#64748B]">—</td>
+                <td class="text-right text-[#64748B]">—</td>
+                <td class="font-sans text-[#64748B]">Rà lại việc gán lớp &amp; gửi nhắc Preclass trước buổi học</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer class="pt-3 border-t border-[#E2E8F0] flex flex-wrap justify-between gap-2 text-[11px] font-mono text-[#64748B]">
+      <span>Preclass Online · Bảng tổng hợp xác thực từ 8 file CSV (10/09–30/11/2026) · Đã loại 79 tài khoản dev/labcoach-k3/(không ghi)</span>
+      <span>AI Thực Chiến · Track 1 · Ngày 20 · work/dashboard/index.html</span>
+    </footer>
+  </main>
+
+  <!-- JAVASCRIPT: INTERACTIVE SVG CHARTS & TOOLTIP ENGINE -->
+  <script>
+    (function () {
+      const tooltip = document.getElementById('ed-tooltip');
+
+      function showTip(evt, html) {
+        tooltip.innerHTML = html;
+        tooltip.classList.add('visible');
+        moveTip(evt);
+      }
+
+      function moveTip(evt) {
+        const offset = 14;
+        const rect = tooltip.getBoundingClientRect();
+        let x = evt.clientX + offset;
+        let y = evt.clientY - rect.height / 2;
+        if (x + rect.width > window.innerWidth - 12) x = evt.clientX - rect.width - offset;
+        if (y < 12) y = 12;
+        if (y + rect.height > window.innerHeight - 12) y = window.innerHeight - rect.height - 12;
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+      }
+
+      function hideTip() { tooltip.classList.remove('visible'); }
+      function viNum(n) { return n.toFixed(1).replace('.', ','); }
+
+      // 1. VIDEO RETENTION CURVE
+      const videoMetrics = [
+        { pct: 0,   unique: 100.0, furthest: 100.0 },
+        { pct: 10,  unique: 53.2,  furthest: 54.9 },
+        { pct: 20,  unique: 50.4,  furthest: 52.6 },
+        { pct: 30,  unique: 48.7,  furthest: 51.4 },
+        { pct: 40,  unique: 47.3,  furthest: 50.0 },
+        { pct: 50,  unique: 45.8,  furthest: 48.6 },
+        { pct: 60,  unique: 44.5,  furthest: 47.6 },
+        { pct: 70,  unique: 43.5,  furthest: 46.5 },
+        { pct: 80,  unique: 42.5,  furthest: 45.5 },
+        { pct: 90,  unique: 41.2,  furthest: 44.2 },
+        { pct: 100, unique: 37.5,  furthest: 40.0 }
+      ];
+
+      function buildVideoChart() {
+        const wrap = document.getElementById('video-svg-wrap');
+        const W = 500, H = 265, m = { top: 24, right: 18, bottom: 28, left: 40 };
+        const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+        const x = (p) => m.left + (p / 100) * iw;
+        const y = (v) => m.top + ih - (v / 100) * ih;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">
+          <defs>
+            <linearGradient id="tealAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0D7A6E" stop-opacity="0.20" />
+              <stop offset="100%" stop-color="#0D7A6E" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>`;
+
+        [0, 25, 50, 75, 100].forEach(tick => {
+          const yy = y(tick);
+          svg += `<line x1="${m.left}" y1="${yy}" x2="${W - m.right}" y2="${yy}" stroke="#F1F5F9" stroke-width="1" />
+                  <text x="${m.left - 8}" y="${yy + 3.5}" text-anchor="end" fill="#64748B" font-size="10" font-family="IBM Plex Mono, monospace">${tick}%</text>`;
+        });
+
+        svg += `<rect x="${x(0)}" y="${m.top}" width="${x(10) - x(0)}" height="${ih}" fill="#FFF7ED" />
+                <line x1="${x(10)}" y1="${m.top}" x2="${x(10)}" y2="${m.top + ih}" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="3,3" />
+                <rect x="${x(10) + 6}" y="${m.top + 6}" width="124" height="20" rx="4" fill="#FFF7ED" stroke="#FED7AA" />
+                <text x="${x(10) + 68}" y="${m.top + 19}" text-anchor="middle" fill="#C2410C" font-size="9.5" font-weight="600" font-family="IBM Plex Mono, monospace">Tụt -46,8% (0→10%)</text>`;
+
+        svg += `<line x1="${x(80)}" y1="${m.top}" x2="${x(80)}" y2="${m.top + ih}" stroke="#0D7A6E" stroke-width="1.2" stroke-dasharray="4,3" />
+                <rect x="${x(80) - 56}" y="${m.top + 6}" width="112" height="20" rx="4" fill="#F0FDFA" stroke="#99F6E4" />
+                <text x="${x(80)}" y="${m.top + 19}" text-anchor="middle" fill="#0D7A6E" font-size="9.5" font-weight="600" font-family="IBM Plex Mono, monospace">Đạt ≥80%: 42,5%</text>`;
+
+        const ptsU = videoMetrics.map(d => `${x(d.pct)},${y(d.unique)}`);
+        const ptsF = videoMetrics.map(d => `${x(d.pct)},${y(d.furthest)}`);
+
+        svg += `<path d="M ${x(0)},${y(0)} L ${ptsU.join(' L ')} L ${x(100)},${y(0)} Z" fill="url(#tealAreaGrad)" />
+                <path d="M ${ptsF.join(' L ')}" fill="none" stroke="#0284C7" stroke-width="1.6" stroke-dasharray="4,3" />
+                <path d="M ${ptsU.join(' L ')}" fill="none" stroke="#0D7A6E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        videoMetrics.forEach((d, i) => {
+          const cx = x(d.pct), cyU = y(d.unique), cyF = y(d.furthest);
+          svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#64748B" font-size="10" font-family="IBM Plex Mono, monospace">${d.pct}%</text>`;
+          svg += `<circle cx="${cx}" cy="${cyF}" r="2.6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />`;
+          const strokeC = d.pct === 10 ? '#C2410C' : '#0D7A6E';
+          const rad = (d.pct === 10 || d.pct === 80) ? 4.5 : 3.4;
+          svg += `<circle cx="${cx}" cy="${cyU}" r="${rad}" fill="#FFFFFF" stroke="${strokeC}" stroke-width="2.2" />`;
+          const hitW = iw / 10;
+          svg += `<rect x="${cx - hitW / 2}" y="${m.top}" width="${hitW}" height="${ih}" fill="transparent" class="svg-hover-zone video-hit" data-i="${i}" />`;
+        });
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        wrap.querySelectorAll('.video-hit').forEach(el => {
+          el.addEventListener('mouseenter', (e) => {
+            const d = videoMetrics[Number(el.dataset.i)];
+            const diff = viNum(d.furthest - d.unique);
+            showTip(e, `
+              <div class="text-[#0F172A] font-bold mb-1">Mốc tiến độ: ${d.pct}%</div>
+              <div class="flex justify-between gap-4 text-[#0D7A6E]"><span>Đạt đoạn duy nhất:</span><strong>${viNum(d.unique)}%</strong></div>
+              <div class="flex justify-between gap-4 text-[#0284C7]"><span>Chạm mốc xa nhất:</span><strong>${viNum(d.furthest)}%</strong></div>
+              <div class="flex justify-between gap-4 text-[#C2410C] border-t border-[#E2E8F0] mt-1 pt-1"><span>Chênh tua/nhảy:</span><span>+${diff}%</span></div>
+            `);
+          });
+          el.addEventListener('mousemove', moveTip);
+          el.addEventListener('mouseleave', hideTip);
+        });
+      }
+
+      // 2. NOTEBOOK DAILY COLUMN CHART
+      const notebookDays = [
+        { date: '17/11', open: 10, write: 3, edit: 0 },
+        { date: '18/11', open: 10, write: 1, edit: 0 },
+        { date: '19/11', open: 8,  write: 1, edit: 1 },
+        { date: '20/11', open: 7,  write: 1, edit: 0 },
+        { date: '21/11', open: 4,  write: 0, edit: 0 },
+        { date: '22/11', open: 7,  write: 2, edit: 1 },
+        { date: '23/11', open: 9,  write: 1, edit: 0 },
+        { date: '24/11', open: 5,  write: 1, edit: 1 },
+        { date: '25/11', open: 8,  write: 2, edit: 2 },
+        { date: '26/11', open: 8,  write: 4, edit: 3 },
+        { date: '27/11', open: 45, write: 9, edit: 7 },
+        { date: '28/11', open: 11, write: 0, edit: 0 },
+        { date: '29/11', open: 7,  write: 1, edit: 1 },
+        { date: '30/11', open: 7,  write: 2, edit: 1 }
+      ];
+
+      function buildNotebookChart() {
+        const wrap = document.getElementById('notebook-svg-wrap');
+        const W = 470, H = 225, m = { top: 24, right: 10, bottom: 28, left: 28 };
+        const iw = W - m.left - m.right, ih = H - m.top - m.bottom, maxV = 50;
+        const y = (v) => m.top + ih - (v / maxV) * ih;
+        const gW = iw / notebookDays.length;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">`;
+        [0, 15, 30, 45].forEach(tick => {
+          const yy = y(tick);
+          svg += `<line x1="${m.left}" y1="${yy}" x2="${W - m.right}" y2="${yy}" stroke="#E2E8F0" stroke-width="1" />
+                  <text x="${m.left - 6}" y="${yy + 3.5}" text-anchor="end" fill="#64748B" font-size="9.5" font-family="IBM Plex Mono, monospace">${tick}</text>`;
+        });
+
+        notebookDays.forEach((d, idx) => {
+          const gx = m.left + idx * gW;
+          const isPeak = d.date === '27/11', isDrop = d.date === '28/11';
+          if (isPeak) {
+            svg += `<rect x="${gx + 1}" y="${m.top}" width="${gW - 2}" height="${ih}" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1" />
+                    <text x="${gx + gW / 2}" y="${m.top - 6}" text-anchor="middle" fill="#4338CA" font-size="9" font-weight="700" font-family="IBM Plex Mono, monospace">ĐỈNH 45/9/7</text>`;
+          }
+          const bW = Math.max(4.5, (gW - 8) / 3);
+          const sx = gx + (gW - (bW * 3 + 2)) / 2;
+          svg += `<rect x="${sx}" y="${y(d.open)}" width="${bW}" height="${(d.open / maxV) * ih}" rx="1.5" fill="#4338CA" />`;
+          svg += `<rect x="${sx + bW + 1}" y="${y(d.write)}" width="${bW}" height="${(d.write / maxV) * ih}" rx="1.5" fill="#C2410C" />`;
+          svg += `<rect x="${sx + (bW + 1) * 2}" y="${y(d.edit)}" width="${bW}" height="${(d.edit / maxV) * ih}" rx="1.5" fill="#0D7A6E" />`;
+
+          if (idx % 2 === 0 || isPeak || idx === 13) {
+            const lblColor = isPeak ? '#4338CA' : (isDrop ? '#C2410C' : '#64748B');
+            svg += `<text x="${gx + gW / 2}" y="${H - 8}" text-anchor="middle" fill="${lblColor}" font-size="9" font-weight="${isPeak ? '700' : '400'}" font-family="IBM Plex Mono, monospace">${d.date}</text>`;
+          }
+          svg += `<rect x="${gx}" y="${m.top}" width="${gW}" height="${ih}" fill="transparent" class="svg-hover-zone nb-hit" data-i="${idx}" />`;
+        });
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        wrap.querySelectorAll('.nb-hit').forEach(el => {
+          el.addEventListener('mouseenter', (e) => {
+            const d = notebookDays[Number(el.dataset.i)];
+            const rate = d.open > 0 ? viNum((d.write / d.open) * 100) + '%' : '0%';
+            showTip(e, `
+              <div class="text-[#0F172A] font-bold mb-1">Ngày ${d.date}/2026</div>
+              <div class="flex justify-between gap-4 text-[#4338CA]"><span>Mở Sổ hiểu bài:</span><strong>${d.open} người</strong></div>
+              <div class="flex justify-between gap-4 text-[#C2410C]"><span>Viết ≥1 ý:</span><strong>${d.write} người</strong></div>
+              <div class="flex justify-between gap-4 text-[#0D7A6E]"><span>Sửa lại ≥2 lần:</span><strong>${d.edit} người</strong></div>
+              <div class="flex justify-between gap-4 text-[#64748B] border-t border-[#E2E8F0] mt-1 pt-1"><span>Chuyển đổi Viết/Mở:</span><span class="text-[#0F172A] font-semibold">${rate}</span></div>
+            `);
+          });
+          el.addEventListener('mousemove', moveTip);
+          el.addEventListener('mouseleave', hideTip);
+        });
+      }
+
+      // 3. BUBBLE MATRIX
+      const chatMatrix = [
+        { day: 'Ngày 1',  pts: { 0: [97, 3], 1: [59, 26], 2: [47, 13], 3: [103, 58], 4: [37, 20], 5: [65, 33] } },
+        { day: 'Ngày 2',  pts: { 0: [18, 0], 1: [24, 11], 2: [45, 25], 3: [20, 10],  4: [12, 3] } },
+        { day: 'Ngày 3',  pts: { 0: [26, 0], 1: [23, 9],  2: [52, 24], 3: [44, 27],  4: [13, 5] } },
+        { day: 'Ngày 4',  pts: { 0: [40, 0], 1: [24, 7],  2: [33, 13], 3: [58, 28],  4: [22, 6] } },
+        { day: 'Ngày 5',  pts: { 0: [21, 0], 1: [28, 16], 2: [25, 13], 3: [21, 12],  4: [15, 6] } },
+        { day: 'Ngày 7',  pts: { 1: [18, 10], 2: [24, 16], 3: [18, 14] } },
+        { day: 'Ngày 8',  pts: { 1: [22, 12], 2: [26, 15], 3: [23, 14] } },
+        { day: 'Ngày 9',  pts: { 0: [15, 0],  2: [18, 5] } },
+        { day: 'Ngày 14', pts: { 0: [18, 0],  1: [15, 2],  2: [14, 2] } }
+      ];
+
+      function buildBubbleMatrix() {
+        const wrap = document.getElementById('bubble-svg-wrap');
+        const W = 680, H = 365, m = { top: 28, right: 18, bottom: 14, left: 68 };
+        const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+        const mins = [0, 1, 2, 3, 4, 5, 6];
+        const colW = iw / mins.length, rowH = ih / chatMatrix.length;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[540px] h-auto select-none">`;
+        mins.forEach((p, cIdx) => {
+          const cx = m.left + cIdx * colW + colW / 2;
+          svg += `<text x="${cx}" y="16" text-anchor="middle" fill="#475569" font-size="11" font-weight="600" font-family="IBM Plex Mono, monospace">P${p}</text>
+                  <line x1="${cx}" y1="${m.top}" x2="${cx}" y2="${H - m.bottom}" stroke="#E2E8F0" stroke-width="1" />`;
+        });
+
+        chatMatrix.forEach((row, rIdx) => {
+          const cy = m.top + rIdx * rowH + rowH / 2;
+          const isDay1 = row.day === 'Ngày 1';
+          if (isDay1) {
+            svg += `<rect x="${m.left}" y="${m.top + rIdx * rowH + 2}" width="${iw}" height="${rowH - 4}" rx="6" fill="#EEF2FF" />`;
+          }
+          svg += `<line x1="${m.left}" y1="${cy}" x2="${W - m.right}" y2="${cy}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2,3" />
+                  <text x="${m.left - 10}" y="${cy + 4}" text-anchor="end" fill="${isDay1 ? '#0F172A' : '#475569'}" font-size="11" font-weight="${isDay1 ? '700' : '500'}" font-family="Inter, sans-serif">${row.day}</text>`;
+
+          mins.forEach((p, cIdx) => {
+            const pair = row.pts[p];
+            if (!pair) return;
+            const [total, btn] = pair;
+            const cx = m.left + cIdx * colW + colW / 2;
+            const isBtnHeavy = (btn / total) >= 0.5;
+            const isPeak = row.day === 'Ngày 1' && p === 3;
+            const r = Math.max(10, Math.min(20, Math.sqrt(total) * 1.98));
+            const fillC = isBtnHeavy ? '#FFF7ED' : '#EEF2FF';
+            const strokeC = isBtnHeavy ? '#C2410C' : '#4338CA';
+            const textC = isBtnHeavy ? '#9A3412' : '#312E81';
+            const category = isBtnHeavy ? 'button-heavy' : 'typed-heavy';
+
+            svg += `<g class="bubble-node" data-cat="${category}" data-day="${row.day}" data-p="${p}" data-total="${total}" data-btn="${btn}">
+                      ${isPeak ? `<circle cx="${cx}" cy="${cy}" r="${r + 3.8}" fill="none" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="2,2" />` : ''}
+                      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillC}" stroke="${strokeC}" stroke-width="${isBtnHeavy ? '1.8' : '1.4'}" />
+                      <text x="${cx}" y="${cy + 3.5}" text-anchor="middle" fill="${textC}" font-size="${total >= 50 ? '10.5' : '9.5'}" font-weight="700" font-family="IBM Plex Mono, monospace">${total}</text>
+                    </g>`;
+          });
+        });
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        wrap.querySelectorAll('.bubble-node').forEach(el => {
+          el.addEventListener('mouseenter', (e) => {
+            const day = el.dataset.day, p = el.dataset.p;
+            const total = Number(el.dataset.total), btn = Number(el.dataset.btn);
+            const typed = total - btn, pctStr = viNum((btn / total) * 100);
+            showTip(e, `
+              <div class="text-[#0F172A] font-bold mb-1">${day} · Phút ${p} (P${p})</div>
+              <div class="flex justify-between gap-4 text-[#0F172A]"><span>Tổng tin chat:</span><strong>${total} tin</strong></div>
+              <div class="flex justify-between gap-4 text-[#4338CA]"><span>Tự viết:</span><strong>${typed} tin</strong></div>
+              <div class="flex justify-between gap-4 text-[#C2410C]"><span>Bấm nút tự điền:</span><strong>${btn} tin (${pctStr}%)</strong></div>
+            `);
+          });
+          el.addEventListener('mousemove', moveTip);
+          el.addEventListener('mouseleave', hideTip);
+        });
+
+        const filterBtns = document.querySelectorAll('.bubble-filter-btn');
+        filterBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-[#0F172A]'));
+            btn.classList.add('ring-2', 'ring-offset-1', 'ring-[#0F172A]');
+            const mode = btn.dataset.filter;
+            wrap.querySelectorAll('.bubble-node').forEach(node => {
+              if (mode === 'all' || node.dataset.cat === mode) node.classList.remove('bubble-dimmed');
+              else node.classList.add('bubble-dimmed');
+            });
+          });
+        });
+      }
+
+      buildVideoChart();
+      buildNotebookChart();
+      buildBubbleMatrix();
+    })();
+  </script>
+</body>
+</html>
